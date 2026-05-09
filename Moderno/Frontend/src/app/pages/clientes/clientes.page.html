@@ -1,0 +1,165 @@
+<div class="p-3">
+
+  <div class="flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <div>
+      <h2 class="m-0">Clientes</h2>
+      <small class="text-color-secondary">Gestão de empresas clientes cadastradas no sistema</small>
+    </div>
+    <button pButton type="button" icon="pi pi-plus" label="Novo Cliente" (click)="abrirNovo()"></button>
+  </div>
+
+  @if (mensagemErro()) {
+    <p-message severity="error" [text]="mensagemErro()!" styleClass="mb-3 w-full"></p-message>
+  }
+  @if (mensagemSucesso()) {
+    <p-message severity="success" [text]="mensagemSucesso()!" styleClass="mb-3 w-full"></p-message>
+  }
+
+  <p-card>
+    <p-table
+      [value]="clientes()"
+      [loading]="loading()"
+      [paginator]="true"
+      [rows]="10"
+      [rowHover]="true"
+      styleClass="p-datatable-sm"
+      responsiveLayout="scroll">
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Razão Social</th>
+          <th>Nome Fantasia</th>
+          <th>Ramo</th>
+          <th>Login</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-c>
+        <tr>
+          <td><strong>{{ c.razaoSocial }}</strong></td>
+          <td>{{ c.nomeFantasia }}</td>
+          <td>{{ c.ramoAtividade }}</td>
+          <td><code>{{ c.login }}</code></td>
+          <td>
+            <p-tag [severity]="severityStatus(c.status)" [value]="c.status ?? 'ATIVO'"></p-tag>
+          </td>
+          <td>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-pencil"
+              class="p-button-text p-button-sm"
+              pTooltip="Editar"
+              (click)="selecionar(c)">
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6" class="text-center py-4">Nenhum cliente encontrado.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+
+  <!-- Modal de Cadastro -->
+  <p-dialog
+    [visible]="modalVisivel()"
+    (visibleChange)="modalVisivel.set($event)"
+    [header]="tituloModal()"
+    [modal]="true"
+    [closable]="true"
+    [style]="{ width: '680px', maxWidth: '95vw' }"
+    [draggable]="false">
+
+    @if (mensagemErro() && modalVisivel()) {
+      <p-message severity="error" [text]="mensagemErro()!" styleClass="mb-3 w-full"></p-message>
+    }
+
+    <div class="flex flex-column gap-3">
+
+      <div class="grid">
+        <div class="col-12 md:col-6 p-field">
+          <label>Razão Social *</label>
+          <input pInputText class="w-full" placeholder="Nome completo da empresa"
+            [ngModel]="form().razaoSocial" (ngModelChange)="atualizar('razaoSocial', $event)">
+        </div>
+        <div class="col-12 md:col-6 p-field">
+          <label>Nome Fantasia</label>
+          <input pInputText class="w-full" placeholder="Nome comercial"
+            [ngModel]="form().nomeFantasia" (ngModelChange)="atualizar('nomeFantasia', $event)">
+        </div>
+        <div class="col-12 md:col-6 p-field">
+          <label>CPF/CNPJ</label>
+          <input pInputText class="w-full"
+            [ngModel]="form().cpfCnpj" (ngModelChange)="atualizar('cpfCnpj', $event)">
+        </div>
+        <div class="col-12 md:col-6 p-field">
+          <label>Ramo de Atividade</label>
+          <input pInputText class="w-full"
+            [ngModel]="form().ramoAtividade" (ngModelChange)="atualizar('ramoAtividade', $event)">
+        </div>
+        <div class="col-12 md:col-6 p-field">
+          <label>Login de Acesso *</label>
+          <input pInputText class="w-full" placeholder="Login do cliente"
+            [ngModel]="form().login" (ngModelChange)="atualizar('login', $event)">
+        </div>
+        <div class="col-12 md:col-6 p-field">
+          <label>Senha {{ isEdicao() ? '(deixe em branco para manter)' : '*' }}</label>
+          <input pInputText type="password" class="w-full"
+            [ngModel]="form().senha" (ngModelChange)="atualizar('senha', $event)">
+        </div>
+        <div class="col-12 md:col-4 p-field">
+          <label>Cidade</label>
+          <input pInputText class="w-full"
+            [ngModel]="form().cidade" (ngModelChange)="atualizar('cidade', $event)">
+        </div>
+        <div class="col-12 md:col-2 p-field">
+          <label>UF</label>
+          <input pInputText class="w-full" maxlength="2"
+            [ngModel]="form().estado" (ngModelChange)="atualizar('estado', $event)">
+        </div>
+        <div class="col-12 md:col-6 p-field">
+          <label>Endereço</label>
+          <input pInputText class="w-full"
+            [ngModel]="form().endereco" (ngModelChange)="atualizar('endereco', $event)">
+        </div>
+        <div class="col-12 md:col-6 p-field">
+          <label>Bairro</label>
+          <input pInputText class="w-full"
+            [ngModel]="form().bairro" (ngModelChange)="atualizar('bairro', $event)">
+        </div>
+        <div class="col-12 md:col-6 p-field">
+          <label>RG / IE</label>
+          <input pInputText class="w-full"
+            [ngModel]="form().rg" (ngModelChange)="atualizar('rg', $event)">
+        </div>
+        <div class="col-12">
+          <hr class="my-2" />
+          <small class="text-color-secondary">Configurações de servidor</small>
+        </div>
+        <div class="col-12 md:col-8 p-field">
+          <label>IP do Servidor *</label>
+          <input pInputText class="w-full" placeholder="ex: 192.168.1.100"
+            [ngModel]="form().ipServidor" (ngModelChange)="atualizar('ipServidor', $event)">
+        </div>
+        <div class="col-12 md:col-4 p-field">
+          <label>Porta</label>
+          <input pInputText class="w-full" placeholder="ex: 5432"
+            [ngModel]="form().porta" (ngModelChange)="atualizar('porta', $event)">
+        </div>
+      </div>
+
+    </div>
+
+    <ng-template pTemplate="footer">
+      <button pButton type="button" label="Cancelar" severity="secondary" class="p-button-outlined" (click)="fecharModal()"></button>
+      <button pButton type="button" label="Salvar" icon="pi pi-check" [loading]="salvando()" (click)="salvar()"></button>
+    </ng-template>
+  </p-dialog>
+
+</div>

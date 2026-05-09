@@ -1,0 +1,155 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="MasterMatriz.master.cs" Inherits="CamadaWEB.MATRIZ.MasterMatriz" %>
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Matriz</title>
+    <!-- BOOTSTRAP STYLES-->
+    <link href="assets/css/bootstrap.css" rel="stylesheet" />
+    <!-- FONTAWESOME ICONS STYLES-->
+    <link href="assets/css/font-awesome.css" rel="stylesheet" />
+    <!--CUSTOM STYLES-->
+    <link href="assets/css/style.css" rel="stylesheet" />
+    <!-- HTML5 Shiv and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+    <div id="wrapper">
+            <nav class="navbar navbar-default navbar-cls-top " role="navigation" style="margin-bottom: 0">
+                <div class="navbar-header">
+                    <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".sidebar-collapse">
+                        <span class="sr-only">Toggle navigation</span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="navbar-brand">ADMIN MATRIZ
+
+                    </a>
+                </div>
+
+                <div class="notifications-wrapper">
+                    <ul class="nav">
+                        <li style="padding-left: 35px;">
+                           <h3> <asp:Label ID="lblNomeFantasia" runat="server" Text="" CssClass="text-left"></asp:Label></h3>
+                        </li>
+                        <li class="dropdown pull-right">
+                            <a class="dropdown-toggle" data-toggle="dropdown" href="#">
+                                <i class="fa fa-user fa-2x"></i><i class="fa fa-caret-down fa-2x"></i>
+                            </a>
+                            <ul class="dropdown-menu dropdown-user">
+                                <li><a href="../Index.aspx"><i class="fa fa-sign-out"></i>Sair</a>
+                                </li>
+                                <li class="divider"></li>
+                            </ul>
+                        </li>
+                        
+                    </ul>
+
+                </div>
+            </nav>
+            <!-- /. NAV TOP  -->
+            <nav class="navbar-default navbar-side" role="navigation">
+                <div class="sidebar-collapse">
+                    <ul class="nav" id="main-menu">
+                        <li>
+                            <div class="user-img-div">
+                                <%--<img src="assets/img/user.jpg" class="img-circle" />--%>
+                                <asp:Image ID="imgFoto"  style="height: 85px;" runat="server" class="img-circle" />
+
+                            </div>
+
+                        </li>
+                        <li>
+                            <a href="#" class="active-menu"><strong>
+                                <asp:Label ID="lblCliente" runat="server" Text=""></asp:Label>
+                            </strong></a>
+                        </li>
+
+                        <%--<li>
+                            <a  href="WFFuncionario.aspx"><i class="fa fa-dashboard "></i>Funcionários</a>
+                        </li>
+                        <li>
+                            <a href="ui.html"><i class="fa fa-venus "></i>UI Elements </a>
+
+                        </li>
+
+                        <li>
+                            <a href="table.html"><i class="fa fa-bolt "></i>Data Tables </a>
+
+                        </li>
+
+
+                        <li>
+                            <a href="forms.html"><i class="fa fa-code "></i>Forms</a>
+                        </li>
+
+                        <li>
+                            <a href="#"><i class="fa fa-sitemap "></i>Multilevel Link <span class="fa arrow"></span></a>
+                            <ul class="nav nav-second-level">
+                                <li>
+                                    <a href="#"><i class="fa fa-cogs "></i>Second  Link</a>
+                                </li>
+                                <li>
+                                    <a href="#"><i class="fa fa-bullhorn "></i>Second Link</a>
+                                </li>
+                                <li>
+                                    <a href="#">Second Level<span class="fa arrow"></span></a>
+                                    <ul class="nav nav-third-level">
+                                        <li>
+                                            <a href="#">Third  Link</a>
+                                        </li>
+                                        <li>
+                                            <a href="#">Third Link</a>
+                                        </li>
+
+                                    </ul>
+
+                                </li>
+                            </ul>
+                        </li>
+                        <li>
+                            <a href="blank.html"><i class="fa fa-dashcube "></i>Blank Page</a>
+                        </li>--%>
+
+                    </ul>
+                </div>
+
+            </nav>
+            <!-- /. SIDEBAR MENU (navbar-side) -->
+            <div id="page-wrapper" class="page-wrapper-cls">
+                <div id="page-inner">
+                    <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+                    </asp:ContentPlaceHolder>
+                    <!-- /. PAGE INNER  -->
+                </div>
+                <!-- /. PAGE WRAPPER  -->
+            </div>
+        </div>
+        <!-- /. WRAPPER  -->
+        <footer>
+            &copy; 2015 ADSVIEIRA | By : <a href="http://www.sisreport.com/" target="_blank">SISREPORT.COM.BR</a>
+        </footer>
+        <!-- /. FOOTER  -->
+        <!-- SCRIPTS -AT THE BOTOM TO REDUCE THE LOAD TIME-->
+        <!-- JQUERY SCRIPTS -->
+        <script src="assets/js/jquery-1.11.1.js"></script>
+        <!-- BOOTSTRAP SCRIPTS -->
+        <script src="assets/js/bootstrap.js"></script>
+        <!-- METISMENU SCRIPTS -->
+        <script src="assets/js/jquery.metisMenu.js"></script>
+        <!-- CUSTOM SCRIPTS -->
+        <script src="assets/js/custom.js"></script>
+    </form>
+</body>
+</html>

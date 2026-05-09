@@ -1,0 +1,55 @@
+INSERT INTO public.ordem (idordem,definicao,sequencia,idfilial,idpergunta,tipoavalia,objeto) VALUES 
+(22,'Boas Vindas',1,34,23,'','')
+,(23,'Selecionar Funcionário',2,34,19,'','Atendente')
+,(24,'Avaliar Objeto',7,34,22,'Estrela','Caixa')
+,(25,'Avaliar Objeto',4,34,22,'Estrela','Atendente')
+,(26,'Avaliar Objeto',6,34,20,'Humor','Caixa')
+,(27,'Indicação',8,34,21,'SimNao','Filial')
+,(29,'Avaliar Objeto',3,34,20,'Humor','Atendente')
+,(30,'Selecionar Funcionário',5,34,26,'','Caixa')
+,(31,'Boas Vindas',1,35,27,'','')
+,(32,'Selecionar Funcionário',2,35,28,'','Atendente')
+;
+INSERT INTO public.ordem (idordem,definicao,sequencia,idfilial,idpergunta,tipoavalia,objeto) VALUES 
+(33,'Avaliar Objeto',3,35,29,'Humor','Atendente')
+,(34,'Avaliar Objeto',4,35,30,'Estrela','Atendente')
+,(35,'Selecionar Funcionário',5,35,31,'','Caixa')
+,(36,'Avaliar Objeto',6,35,29,'Humor','Caixa')
+,(37,'Avaliar Objeto',7,35,30,'Estrela','Caixa')
+,(38,'Agradecimento',9,35,32,'','')
+,(39,'Indicação',8,35,33,'SimNao','Filial')
+,(28,'Agradecimento com Prémio',9,34,24,'','')
+,(40,'Boas Vindas',1,4,34,'','')
+,(41,'Selecionar Funcionário',2,4,35,'','Atendente')
+;
+INSERT INTO public.ordem (idordem,definicao,sequencia,idfilial,idpergunta,tipoavalia,objeto) VALUES 
+(42,'Avaliar Objeto',3,4,36,'Humor','Atendente')
+,(43,'Avaliar Objeto',4,4,37,'Estrela','Atendente')
+,(45,'Selecionar Funcionário',5,4,38,'','Caixa')
+,(48,'Indicação',8,4,40,'SimNao','Filial')
+,(46,'Avaliar Objeto',6,4,43,'Humor','Caixa')
+,(47,'Avaliar Objeto',7,4,44,'Estrela','Caixa')
+,(49,'Agradecimento',9,4,42,'','')
+,(51,'Boas Vindas',1,36,45,'','')
+,(52,'Selecionar Funcionário',2,36,46,'','Atendente')
+,(53,'Avaliar Objeto',3,36,47,'Humor','Atendente')
+;
+INSERT INTO public.ordem (idordem,definicao,sequencia,idfilial,idpergunta,tipoavalia,objeto) VALUES 
+(54,'Avaliar Objeto',4,36,48,'Estrela','Atendente')
+,(55,'Selecionar Funcionário',5,36,49,'','Caixa')
+,(56,'Avaliar Objeto',6,36,47,'Humor','Caixa')
+,(57,'Avaliar Objeto',7,36,48,'Estrela','Caixa')
+,(58,'Indicação',8,36,51,'SimNao','Filial')
+,(59,'Agradecimento',9,36,50,'','')
+,(60,'Boas Vindas',1,37,52,'','')
+,(61,'Selecionar Funcionário',2,37,53,'','Atendente')
+,(62,'Avaliar Objeto',3,37,54,'Humor','Atendente')
+,(63,'Avaliar Objeto',4,37,55,'Estrela','Atendente')
+;
+INSERT INTO public.ordem (idordem,definicao,sequencia,idfilial,idpergunta,tipoavalia,objeto) VALUES 
+(64,'Selecionar Funcionário',5,37,56,'','Caixa')
+,(66,'Avaliar Objeto',7,37,58,'Estrela','Caixa')
+,(67,'Indicação',8,37,59,'SimNao','Filial')
+,(68,'Agradecimento',9,37,60,'','')
+,(65,'Avaliar Objeto',6,37,57,'Humor','Caixa')
+;

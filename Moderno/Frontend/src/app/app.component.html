@@ -1,0 +1,9 @@
+@if (isAccessTypeValid()) {
+  <router-outlet></router-outlet>
+} @else {
+  <main class="app-access-error">
+    <h1>Tipo de acesso invalido</h1>
+    <p>Seu perfil nao pode ser carregado. Faca login novamente.</p>
+    <button type="button" (click)="logout()">Voltar para login</button>
+  </main>
+}

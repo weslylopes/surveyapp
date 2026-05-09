@@ -1,0 +1,110 @@
+/*
+Author URI: http://webthemez.com/
+*/
+
+@import url(http://fonts.googleapis.com/css?family=Open+Sans:400,700,600);
+@import url(http://fonts.googleapis.com/css?family=Titillium+Web:400,700);
+
+::selection {
+	color: #fff;
+	background: #a30046;
+}
+
+::-moz-selection {
+ color: #fff;
+ background: #a30046;
+}
+p {
+	color: #D1EBF4;
+margin: 0 0 1em !important;
+}
+h1, h2, h3, h4, h5, h6 {
+	font-family:36px 'Open Sans', sans-serif;
+}
+.fitImage {
+	max-width: 100%;
+	vertical-align: middle;
+	display: inline-block;
+}
+.animated {
+	/* -webkit-animation-duration: 1s; */
+	animation-duration: 1s;
+	-webkit-animation-delay: 0s;
+	animation-delay: 0s;
+}
+.mcbook {
+	opacity: 0;
+}
+.show {
+	opacity: 1;
+}
+.pDark p {
+	color: #6D6D6D;
+}
+h6{
+	font-size:14px;
+}
+.dataTxt ul li{
+	list-style:none;
+	line-height:30px;
+}
+
+#services img{
+	width:100%;
+}
+#services .circle{ 
+display: inline-block;
+background: transparent;
+overflow: hidden; 
+    -webkit-transition: all 1s ease; /* Safari and Chrome */
+    -moz-transition: all 1s ease; /* Firefox */
+    -o-transition: all 1s ease; /* IE 9 */
+    -ms-transition: all 1s ease; /* Opera */
+    transition: all 0.2s ease;
+        max-width: 100%;
+}
+#services .col-md-3:hover .circle { 
+	-webkit-transform:scale(1.25); /* Safari and Chrome */
+    -moz-transform:scale(1.25); /* Firefox */
+    -ms-transform:scale(1.25); /* IE 9 */
+    -o-transform:scale(1.25); /* Opera */
+     transform:scale(1.25);
+}
+
+.circle {
+	background: #fff;
+	/*height: 90px;
+	width: 90px;*/
+	border-radius: 0px;
+	color: #a30046;
+	line-height: 90px !important;
+}
+
+.circle h3
+{
+    color:red;
+}
+
+.img-hover{
+    -webkit-transition: all .3s ease; /* Safari and Chrome */
+  	-moz-transition: all .3s ease; /* Firefox */
+  	-o-transition: all .3s ease; /* IE 9 */
+  	-ms-transition: all .3s ease; /* Opera */
+  	transition: all .3s ease;
+}
+.img-hover:hover {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    -webkit-transform:translateZ(0) scale(1.14); /* Safari and Chrome */
+    -moz-transform:scale(1.20); /* Firefox */
+    -ms-transform:scale(1.20); /* IE 9 */
+    -o-transform:translatZ(0) scale(1.20); /* Opera */
+    transform:translatZ(0) scale(1.20);
+}
+  
+  
+.grayscale {
+  -webkit-filter: brightness(1.10) grayscale(100%) contrast(90%);
+  -moz-filter: brightness(1.10) grayscale(100%) contrast(90%);
+  filter: brightness(1.10) grayscale(100%); 
+}

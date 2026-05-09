@@ -1,0 +1,206 @@
+<section class="grid funcionarios-page">
+  <div class="col-12">
+    <p-card styleClass="hero-card">
+      <div class="hero-content">
+        <div>
+          <h2 class="m-0">Cadastro de funcionarios</h2>
+          <p class="m-0 mt-2">Clique em uma linha da tabela para editar o funcionario em modal.</p>
+        </div>
+        <div class="hero-actions">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-refresh"
+            label="Atualizar lista"
+            class="p-button-outlined"
+            (click)="carregarFuncionarios()"></button>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <div class="col-12">
+    @if (mensagemErro()) {
+      <p-message severity="error" [text]="mensagemErro() ?? ''"></p-message>
+    }
+    @if (mensagemSucesso()) {
+      <p-message severity="success" [text]="mensagemSucesso() ?? ''"></p-message>
+    }
+  </div>
+
+  <div class="col-12">
+    <p-card header="Lista de funcionarios" subheader="Consulta e manutencao">
+      <div class="table-toolbar">
+        <span class="p-input-icon-left w-full md:w-20rem">
+          <i class="pi pi-search"></i>
+          <input
+            pInputText
+            class="w-full"
+            placeholder="Buscar por nome"
+            [ngModel]="filtroNome()"
+            (ngModelChange)="filtroNome.set($event)" />
+        </span>
+        <button
+          pButton
+          type="button"
+          icon="pi pi-filter"
+          label="Aplicar"
+          class="p-button-outlined"
+          (click)="carregarFuncionarios()"></button>
+      </div>
+
+      <p-table [value]="funcionarios()" [loading]="loading()" dataKey="idFuncionario" responsiveLayout="scroll" [rows]="8" [paginator]="true">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Nome</th>
+            <th>Funcao</th>
+            <th>Status</th>
+            <th>Entrada</th>
+            <th>Saida</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr class="clickable-row" (click)="selecionar(item)">
+            <td>{{ item.nome }} {{ item.sobrenome }}</td>
+            <td>{{ item.funcao }}</td>
+            <td>
+              <p-tag [severity]="severityPorStatus(item.status)" [value]="item.status ?? '-'"></p-tag>
+            </td>
+            <td>{{ item.horaEntrada }}</td>
+            <td>{{ item.horaSaida }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+  </div>
+</section>
+
+<p-dialog
+  [header]="tituloFormulario()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(980px, 96vw)' }"
+  [visible]="modalVisivel()"
+  (visibleChange)="modalVisivel.set($event)">
+  <div class="grid form-grid">
+    <div class="col-12 md:col-6">
+      <label for="nome" class="field-label">Nome</label>
+      <input id="nome" pInputText class="w-full" [ngModel]="form().nome" (ngModelChange)="atualizarTexto('nome', $event)" />
+    </div>
+
+    <div class="col-12 md:col-6">
+      <label for="sobrenome" class="field-label">Sobrenome</label>
+      <input id="sobrenome" pInputText class="w-full" [ngModel]="form().sobrenome" (ngModelChange)="atualizarTexto('sobrenome', $event)" />
+    </div>
+
+    <div class="col-12 md:col-6">
+      <label for="nascimento" class="field-label">Data de nascimento</label>
+      <p-datepicker id="nascimento" [showIcon]="true" dateFormat="dd/mm/yy" styleClass="w-full" [ngModel]="form().dataNascimento" (ngModelChange)="atualizarData($event)"></p-datepicker>
+    </div>
+
+    <div class="col-12 md:col-6">
+      <label for="status" class="field-label">Status</label>
+      <p-dropdown id="status" [options]="statusOptions" optionLabel="label" optionValue="value" styleClass="w-full" [ngModel]="form().status" (ngModelChange)="atualizarTexto('status', $event)"></p-dropdown>
+    </div>
+
+    <div class="col-12 md:col-6">
+      <label for="rg" class="field-label">RG</label>
+      <input id="rg" pInputText class="w-full" [ngModel]="form().rg" (ngModelChange)="atualizarTexto('rg', $event)" />
+    </div>
+
+    <div class="col-12 md:col-6">
+      <label for="cpf" class="field-label">CPF</label>
+      <input id="cpf" pInputText class="w-full" [ngModel]="form().cpf" (ngModelChange)="atualizarTexto('cpf', $event)" />
+    </div>
+
+    <div class="col-12">
+      <label for="endereco" class="field-label">Endereco</label>
+      <input id="endereco" pInputText class="w-full" [ngModel]="form().endereco" (ngModelChange)="atualizarTexto('endereco', $event)" />
+    </div>
+
+    <div class="col-12 md:col-6">
+      <label for="bairro" class="field-label">Bairro</label>
+      <input id="bairro" pInputText class="w-full" [ngModel]="form().bairro" (ngModelChange)="atualizarTexto('bairro', $event)" />
+    </div>
+
+    <div class="col-12 md:col-3">
+      <label for="estado" class="field-label">Estado</label>
+      <input id="estado" pInputText class="w-full" maxlength="2" [ngModel]="form().estado" (ngModelChange)="atualizarTexto('estado', $event)" />
+    </div>
+
+    <div class="col-12 md:col-3">
+      <label for="cidade" class="field-label">Cidade</label>
+      <input id="cidade" pInputText class="w-full" [ngModel]="form().cidade" (ngModelChange)="atualizarTexto('cidade', $event)" />
+    </div>
+
+    <div class="col-12 md:col-6">
+      <label for="profissao" class="field-label">Profissao</label>
+      <input id="profissao" pInputText class="w-full" [ngModel]="form().profissao" (ngModelChange)="atualizarTexto('profissao', $event)" />
+    </div>
+
+    <div class="col-12 md:col-6">
+      <label for="funcao" class="field-label">Funcao</label>
+      <p-dropdown id="funcao" [options]="funcaoOptions" optionLabel="label" optionValue="value" styleClass="w-full" [ngModel]="form().funcao" (ngModelChange)="atualizarTexto('funcao', $event)"></p-dropdown>
+    </div>
+
+    <div class="col-12 md:col-6">
+      <label for="fotoArquivo" class="field-label">Foto do funcionario *</label>
+      <input id="fotoArquivo" type="file" accept="image/*" class="w-full" (change)="selecionarFoto($event)" />
+      <small class="block mt-2">Ao selecionar, o sistema redimensiona/comprime e envia Base64 otimizado em imgText (limite final: 300KB).</small>
+    </div>
+
+    <div class="col-12 md:col-6">
+      <label class="field-label">Arquivo selecionado</label>
+      <input pInputText class="w-full" [ngModel]="form().foto" readonly />
+    </div>
+
+    @if (fotoPreview()) {
+      <div class="col-12">
+        <label class="field-label">Preview</label>
+        <img
+          [src]="fotoPreview()"
+          alt="Preview da foto do funcionario"
+          style="max-height: 180px; border-radius: 8px; border: 1px solid var(--surface-border);" />
+      </div>
+    }
+
+    <div class="col-6 md:col-3">
+      <label class="field-label">Entrada hora</label>
+      <p-inputNumber [min]="0" [max]="23" [useGrouping]="false" [showButtons]="true" styleClass="w-full" [ngModel]="form().horaEntrada" (ngModelChange)="atualizarNumero('horaEntrada', $event)"></p-inputNumber>
+    </div>
+
+    <div class="col-6 md:col-3">
+      <label class="field-label">Entrada min</label>
+      <p-inputNumber [min]="0" [max]="59" [useGrouping]="false" [showButtons]="true" styleClass="w-full" [ngModel]="form().minutoEntrada" (ngModelChange)="atualizarNumero('minutoEntrada', $event)"></p-inputNumber>
+    </div>
+
+    <div class="col-6 md:col-3">
+      <label class="field-label">Saida hora</label>
+      <p-inputNumber [min]="0" [max]="23" [useGrouping]="false" [showButtons]="true" styleClass="w-full" [ngModel]="form().horaSaida" (ngModelChange)="atualizarNumero('horaSaida', $event)"></p-inputNumber>
+    </div>
+
+    <div class="col-6 md:col-3">
+      <label class="field-label">Saida min</label>
+      <p-inputNumber [min]="0" [max]="59" [useGrouping]="false" [showButtons]="true" styleClass="w-full" [ngModel]="form().minutoSaida" (ngModelChange)="atualizarNumero('minutoSaida', $event)"></p-inputNumber>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="actions">
+      @if (form().idFuncionario) {
+        <button pButton type="button" icon="pi pi-trash" label="Inativar" class="p-button-danger p-button-outlined" (click)="inativarEmEdicao()"></button>
+      }
+      <button pButton type="button" icon="pi pi-times" label="Cancelar" class="p-button-secondary" (click)="fecharModal()"></button>
+      <button pButton type="button" icon="pi pi-save" label="Salvar" [loading]="salvando()" (click)="salvar()"></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<button
+  pButton
+  type="button"
+  icon="pi pi-plus"
+  class="fab-new p-button-rounded p-button-lg"
+  (click)="abrirNovoModal()"
+  aria-label="Novo funcionario"></button>

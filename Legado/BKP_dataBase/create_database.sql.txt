@@ -1,0 +1,311 @@
+-- 1. CRIAÇÃO DO BANCO DE DADOS
+-- O comando CREATE DATABASE deve ser executado fora de uma conexão de banco de dados específica (e.g., conecte-se ao 'postgres' default).
+-- Substitua 'meubanco' pelo nome desejado para o seu banco de dados.
+-- CREATE DATABASE meubanco OWNER postgres;
+-- \c meubanco; -- Comando para conectar ao novo banco de dados no psql
+
+-- 2. AJUSTE DE AMBIENTE (Opcional, mas recomendado)
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SET check_function_bodies = false;
+SET client_min_messages = warning;
+SET row_security = off;
+
+-- 3. REMOÇÃO DE TABELAS EXISTENTES (Para garantir que o script funcione do zero)
+DROP TABLE IF EXISTS public.promocao CASCADE;
+DROP TABLE IF EXISTS public.principal CASCADE;
+DROP TABLE IF EXISTS public.ordem CASCADE;
+DROP TABLE IF EXISTS public.login CASCADE;
+DROP TABLE IF EXISTS public.funcionario CASCADE;
+DROP TABLE IF EXISTS public.pergunta CASCADE;
+DROP TABLE IF EXISTS public.produtos CASCADE;
+DROP TABLE IF EXISTS public.funcao CASCADE;
+DROP TABLE IF EXISTS public.filial CASCADE;
+DROP TABLE IF EXISTS public.cliente CASCADE;
+
+
+-- 4. CRIAÇÃO DAS TABELAS (Estrutura e Chaves Primárias)
+
+-----------------------------------------------------------
+-- Tabela: cliente (Matriz/Empresa Principal)
+-----------------------------------------------------------
+CREATE TABLE public.cliente (
+    -- Chave Primária
+    idcliente INTEGER NOT NULL, -- PK (usado SERIAL, mas INTEGER para aceitar inserts existentes com IDs)
+    
+    razaosocial VARCHAR(255),
+    nomefantasia VARCHAR(255),
+    ramoatividade VARCHAR(255),
+    endereco VARCHAR(255),
+    bairro VARCHAR(255),
+    cidade VARCHAR(255),
+    login VARCHAR(100),
+    senha VARCHAR(100),
+    rg VARCHAR(50),
+    cpf_cnpj VARCHAR(50),
+    datacadastro TIMESTAMP WITHOUT TIME ZONE,
+    status VARCHAR(50), -- ATIVO/INATIVO
+    foto VARCHAR(255),
+    ipservidor VARCHAR(50),
+    porta VARCHAR(10)
+);
+
+ALTER TABLE public.cliente ADD CONSTRAINT pk_cliente PRIMARY KEY (idcliente);
+
+
+-----------------------------------------------------------
+-- Tabela: filial
+-----------------------------------------------------------
+CREATE TABLE public.filial (
+    -- Chave Primária
+    idfilial INTEGER NOT NULL, -- PK
+    
+    razaosocial VARCHAR(255),
+    nomefantasia VARCHAR(255),
+    ramoatividade VARCHAR(255),
+    endereco VARCHAR(255),
+    bairro VARCHAR(255),
+    cidade VARCHAR(255), -- Pode conter códigos de cidade (e.g., V1100122)
+    rg VARCHAR(50),
+    cpf_cnpj VARCHAR(50),
+    datacadastro TIMESTAMP WITHOUT TIME ZONE,
+    terminal VARCHAR(50),
+    
+    -- Chave Estrangeira
+    idcliente INTEGER NOT NULL, -- FK para cliente
+    
+    numero VARCHAR(50),
+    status VARCHAR(50),
+    estado VARCHAR(5),
+    fonte VARCHAR(50),
+    loopimport VARCHAR(5), -- BOOLEAN como VARCHAR/TEXT nos inserts
+    loopexport VARCHAR(5), -- BOOLEAN como VARCHAR/TEXT nos inserts
+    timeimport VARCHAR(50),
+    timeexport VARCHAR(50)
+);
+
+ALTER TABLE public.filial ADD CONSTRAINT pk_filial PRIMARY KEY (idfilial);
+
+
+-----------------------------------------------------------
+-- Tabela: funcionario
+-----------------------------------------------------------
+CREATE TABLE public.funcionario (
+    -- Chave Primária
+    idfuncionario INTEGER NOT NULL, -- PK
+    
+    -- Chaves Estrangeiras
+    idcliente INTEGER NOT NULL, -- FK para cliente
+    idfilial INTEGER NOT NULL,  -- FK para filial
+    
+    nome VARCHAR(100),
+    sobrenome VARCHAR(150),
+    profissao VARCHAR(100),
+    endereco VARCHAR(255),
+    bairro VARCHAR(100),
+    cidade VARCHAR(100),
+    login VARCHAR(100),
+    senha VARCHAR(100),
+    rg VARCHAR(50),
+    cpf VARCHAR(50),
+    datanascimento TIMESTAMP WITHOUT TIME ZONE,
+    foto VARCHAR(255),
+    estado VARCHAR(5),
+    funcao VARCHAR(100),
+    horaentrada VARCHAR(10),
+    horasaida VARCHAR(10),
+    deletado INTEGER, -- 0 ou 1
+    imgtext TEXT, -- Contém dados de imagem
+    status VARCHAR(50)
+);
+
+ALTER TABLE public.funcionario ADD CONSTRAINT pk_funcionario PRIMARY KEY (idfuncionario);
+
+
+-----------------------------------------------------------
+-- Tabela: login (MLogin)
+-----------------------------------------------------------
+CREATE TABLE public.login (
+    -- Chave Primária
+    idlogin INTEGER NOT NULL, -- PK
+    
+    loginnome VARCHAR(100),
+    senha VARCHAR(100),
+    tipoacesso VARCHAR(50), -- DEVELOPER, FILIAL, MATRIZ, AVALIACAO
+    idavalia INTEGER,
+    
+    -- Chaves Estrangeiras
+    idfilial INTEGER, -- FK para filial (permite 0 no insert, por isso não será NOT NULL)
+    idcliente INTEGER  -- FK para cliente (permite 0 no insert, por isso não será NOT NULL)
+);
+
+ALTER TABLE public.login ADD CONSTRAINT pk_login PRIMARY KEY (idlogin);
+
+
+-----------------------------------------------------------
+-- Tabela: pergunta
+-----------------------------------------------------------
+CREATE TABLE public.pergunta (
+    -- Chave Primária
+    idpergunta INTEGER NOT NULL, -- PK
+    
+    html TEXT,
+    descricao TEXT,
+    
+    -- Chave Estrangeira
+    idfilial INTEGER NOT NULL -- FK para filial
+);
+
+ALTER TABLE public.pergunta ADD CONSTRAINT pk_pergunta PRIMARY KEY (idpergunta);
+
+
+-----------------------------------------------------------
+-- Tabela: ordem
+-----------------------------------------------------------
+CREATE TABLE public.ordem (
+    -- Chave Primária
+    idordem INTEGER NOT NULL, -- PK
+    
+    definicao VARCHAR(255),
+    sequencia INTEGER,
+    
+    -- Chaves Estrangeiras
+    idfilial INTEGER NOT NULL,   -- FK para filial
+    idpergunta INTEGER NOT NULL, -- FK para pergunta
+    
+    tipoavalia VARCHAR(50), -- Humor, Estrela, SimNao
+    objeto VARCHAR(50)      -- Atendente, Caixa, Filial
+);
+
+ALTER TABLE public.ordem ADD CONSTRAINT pk_ordem PRIMARY KEY (idordem);
+
+
+-----------------------------------------------------------
+-- Tabela: principal (Tabela de Resultados/Pesquisa)
+-----------------------------------------------------------
+CREATE TABLE public.principal (
+    -- Chave Primária
+    idprincipal INTEGER NOT NULL, -- PK
+    
+    -- Chaves Estrangeiras
+    idcliente INTEGER NOT NULL, -- FK para cliente
+    idfilial INTEGER NOT NULL,  -- FK para filial
+    
+    idobjeto INTEGER, -- ID do objeto avaliado (ex: idfuncionario). Não é possível determinar a FK exata.
+    "data" TIMESTAMP WITHOUT TIME ZONE,
+    objeto VARCHAR(50),
+    tipopesquisa VARCHAR(50),
+    nota VARCHAR(50),
+    indicacao VARCHAR(50)
+);
+
+ALTER TABLE public.principal ADD CONSTRAINT pk_principal PRIMARY KEY (idprincipal);
+
+
+-----------------------------------------------------------
+-- Tabela: promocao
+-----------------------------------------------------------
+CREATE TABLE public.promocao (
+    -- Chave Primária
+    idpromocao INTEGER NOT NULL, -- PK
+    
+    telefone VARCHAR(50),
+    "data" TIMESTAMP WITHOUT TIME ZONE,
+    
+    -- Chaves Estrangeiras
+    idfilial INTEGER NOT NULL, -- FK para filial
+    idcliente INTEGER NOT NULL -- FK para cliente
+);
+
+ALTER TABLE public.promocao ADD CONSTRAINT pk_promocao PRIMARY KEY (idpromocao);
+
+
+-----------------------------------------------------------
+-- Tabela: funcao (Baseado em Funcao.cs)
+-----------------------------------------------------------
+CREATE TABLE public.funcao (
+    -- Chave Primária
+    idfuncao INTEGER NOT NULL, -- PK
+    
+    -- Chaves Estrangeiras
+    idfilial INTEGER NOT NULL,
+    idcliente INTEGER NOT NULL,
+    
+    nome VARCHAR(100),
+    inativo BOOLEAN
+);
+
+ALTER TABLE public.funcao ADD CONSTRAINT pk_funcao PRIMARY KEY (idfuncao);
+
+
+-----------------------------------------------------------
+-- Tabela: produtos (Baseado em produtos_201910061620_8.sql)
+-----------------------------------------------------------
+CREATE TABLE public.produtos (
+    -- Chave Primária
+    codigo INTEGER NOT NULL, -- PK
+    
+    descricao VARCHAR(255)
+);
+
+ALTER TABLE public.produtos ADD CONSTRAINT pk_produtos PRIMARY KEY (codigo);
+
+
+-- 5. CRIAÇÃO DAS CHAVES ESTRANGEIRAS (RELACIONAMENTOS)
+
+-- Tabela: filial
+ALTER TABLE public.filial ADD CONSTRAINT fk_filial_cliente FOREIGN KEY (idcliente)
+REFERENCES public.cliente (idcliente) ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+-- Tabela: funcionario
+ALTER TABLE public.funcionario ADD CONSTRAINT fk_funcionario_cliente FOREIGN KEY (idcliente)
+REFERENCES public.cliente (idcliente) ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+ALTER TABLE public.funcionario ADD CONSTRAINT fk_funcionario_filial FOREIGN KEY (idfilial)
+REFERENCES public.filial (idfilial) ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+-- Tabela: login
+-- Note: A coluna idfilial/idcliente permite valor 0 em seus inserts, o que não é uma prática ideal para FKs.
+-- O script abaixo define as FKs, mas se os valores 0 não existirem na tabela pai, a inserção falhará.
+-- Você pode precisar desativar as FKs temporariamente para inserir seus dados antigos ou garantir que 0 seja uma ID válida.
+-- Se o 0 for usado para "nulo" ou "matriz", a sugestão é mudar o 0 para NULL nos seus inserts.
+ALTER TABLE public.login ADD CONSTRAINT fk_login_filial FOREIGN KEY (idfilial)
+REFERENCES public.filial (idfilial) ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+ALTER TABLE public.login ADD CONSTRAINT fk_login_cliente FOREIGN KEY (idcliente)
+REFERENCES public.cliente (idcliente) ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+-- Tabela: pergunta
+ALTER TABLE public.pergunta ADD CONSTRAINT fk_pergunta_filial FOREIGN KEY (idfilial)
+REFERENCES public.filial (idfilial) ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+-- Tabela: ordem
+ALTER TABLE public.ordem ADD CONSTRAINT fk_ordem_filial FOREIGN KEY (idfilial)
+REFERENCES public.filial (idfilial) ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+ALTER TABLE public.ordem ADD CONSTRAINT fk_ordem_pergunta FOREIGN KEY (idpergunta)
+REFERENCES public.pergunta (idpergunta) ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+-- Tabela: principal
+ALTER TABLE public.principal ADD CONSTRAINT fk_principal_cliente FOREIGN KEY (idcliente)
+REFERENCES public.cliente (idcliente) ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+ALTER TABLE public.principal ADD CONSTRAINT fk_principal_filial FOREIGN KEY (idfilial)
+REFERENCES public.filial (idfilial) ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+-- Tabela: promocao
+ALTER TABLE public.promocao ADD CONSTRAINT fk_promocao_filial FOREIGN KEY (idfilial)
+REFERENCES public.filial (idfilial) ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+ALTER TABLE public.promocao ADD CONSTRAINT fk_promocao_cliente FOREIGN KEY (idcliente)
+REFERENCES public.cliente (idcliente) ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+-- Tabela: funcao
+ALTER TABLE public.funcao ADD CONSTRAINT fk_funcao_filial FOREIGN KEY (idfilial)
+REFERENCES public.filial (idfilial) ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+ALTER TABLE public.funcao ADD CONSTRAINT fk_funcao_cliente FOREIGN KEY (idcliente)
+REFERENCES public.cliente (idcliente) ON UPDATE NO ACTION ON DELETE NO ACTION;

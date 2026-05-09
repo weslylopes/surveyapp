@@ -1,0 +1,42 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-grid {
+  width: min(980px, 100%);
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+.welcome-panel {
+  background: linear-gradient(145deg, #0f766e, #0d9488);
+  color: #f8fafc;
+  padding: 1.5rem;
+  border-radius: 16px;
+  box-shadow: var(--app-shadow);
+}
+
+.helper {
+  color: #ccfbf1;
+}
+
+:host ::ng-deep .p-card {
+  border-radius: 16px;
+  box-shadow: var(--app-shadow);
+}
+
+@media (min-width: 992px) {
+  .login-grid {
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+  }
+}

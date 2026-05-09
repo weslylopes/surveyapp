@@ -1,0 +1,77 @@
+<div class="layout-shell">
+  <p-sidebar
+    styleClass="sidebar-mobile"
+    [visible]="sidebarVisible()"
+    [modal]="true"
+    [dismissible]="true"
+    (visibleChange)="sidebarVisible.set($event)">
+    <ng-template pTemplate="headless">
+      <div class="sidebar-content">
+        <h2 class="sidebar-title">Navegacao</h2>
+        <nav class="sidebar-nav">
+          @for (item of menuItems(); track item.route) {
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="menu-item-active"
+              class="menu-item"
+              (click)="closeSidebar()">
+              <i [class]="item.icon"></i>
+              <span>{{ item.label }}</span>
+            </a>
+          }
+        </nav>
+      </div>
+    </ng-template>
+  </p-sidebar>
+
+  <aside class="sidebar-desktop" [ngClass]="desktopMenuClass()">
+    <div class="sidebar-content">
+      <h2 class="sidebar-title">SportAvalia</h2>
+      <nav class="sidebar-nav">
+        @for (item of menuItems(); track item.route) {
+          <a [routerLink]="item.route" routerLinkActive="menu-item-active" class="menu-item">
+            <i [class]="item.icon"></i>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      </nav>
+    </div>
+  </aside>
+
+  <section class="layout-main">
+    <p-toolbar styleClass="main-toolbar">
+      <ng-template pTemplate="start">
+        <div class="toolbar-start">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-bars"
+            class="p-button-text p-button-rounded menu-toggle"
+            (click)="openSidebar()"></button>
+          <div>
+            <div class="toolbar-title">{{ appTitle }}</div>
+            <small class="toolbar-subtitle">Migracao para Angular 18+</small>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="end">
+        <div class="toolbar-end">
+          <p-tag [value]="roleLabel()" severity="info" styleClass="role-tag"></p-tag>
+          <p-avatar label="GA" shape="circle" size="normal"></p-avatar>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-sign-out"
+            label="Sair"
+            class="p-button-sm p-button-outlined"
+            (click)="logout()"></button>
+        </div>
+      </ng-template>
+    </p-toolbar>
+
+    <main class="content-area">
+      <router-outlet></router-outlet>
+    </main>
+  </section>
+</div>

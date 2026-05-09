@@ -1,0 +1,61 @@
+<section class="grid catalog-page">
+  <div class="col-12">
+    <p-card styleClass="hero-card">
+      <div class="hero-content">
+        <div>
+          <h2 class="m-0">Perguntas</h2>
+          <p class="m-0 mt-2">Base de perguntas da pesquisa com edicao rapida e observacao de quebra por %.</p>
+        </div>
+        <button pButton type="button" icon="pi pi-refresh" label="Atualizar" class="p-button-outlined" (click)="carregarPerguntas()"></button>
+      </div>
+    </p-card>
+  </div>
+
+  <div class="col-12">
+    @if (mensagemErro()) {
+      <p-message severity="error" [text]="mensagemErro() ?? ''"></p-message>
+    }
+    @if (mensagemSucesso()) {
+      <p-message severity="success" [text]="mensagemSucesso() ?? ''"></p-message>
+    }
+  </div>
+
+  <div class="col-12">
+    <p-card header="Lista de perguntas" subheader="Clique em uma linha para editar">
+      <p-table [value]="perguntas()" [loading]="loading()" dataKey="idPergunta" [rows]="10" [paginator]="true" responsiveLayout="scroll">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Descricao</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr class="clickable-row" (click)="selecionar(item)">
+            <td>{{ item.descricao }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+  </div>
+</section>
+
+<p-dialog [header]="tituloModal()" [modal]="true" [draggable]="false" [resizable]="false" [style]="{ width: 'min(52rem, 94vw)' }" [visible]="modalVisivel()" (visibleChange)="modalVisivel.set($event)">
+  <div class="grid">
+    <div class="col-12">
+      <label for="descricaoPergunta" class="field-label">Pergunta</label>
+      <textarea id="descricaoPergunta" pInputTextarea rows="6" class="w-full" [ngModel]="form().descricao" (ngModelChange)="atualizarDescricao($event)"></textarea>
+      <small class="hint">Use o simbolo % ao final da frase para quebrar linhas, conforme o comportamento legado.</small>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="actions">
+      @if (form().idPergunta) {
+        <button pButton type="button" icon="pi pi-trash" label="Excluir" class="p-button-danger p-button-outlined" (click)="removerEmEdicao()"></button>
+      }
+      <button pButton type="button" icon="pi pi-times" label="Cancelar" class="p-button-secondary" (click)="fecharModal()"></button>
+      <button pButton type="button" icon="pi pi-save" label="Salvar" [loading]="salvando()" (click)="salvar()"></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<button pButton type="button" icon="pi pi-plus" class="fab-new p-button-rounded p-button-lg" (click)="abrirNovoModal()" aria-label="Nova pergunta"></button>

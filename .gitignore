@@ -1,0 +1,152 @@
+# ============================================================
+# BACKEND - .NET / C#
+# ============================================================
+
+# Build results
+bin/
+obj/
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+bld/
+*.user
+*.suo
+*.sln.docstates
+
+# Visual Studio cache/options
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# User-specific files
+*.csproj.user
+*.resx.user
+*.resharper
+.resharper
+
+# ReSharper/Rider
+.resharper
+.idea/
+riderModule.iml
+*.sln.iml
+
+# Local user-specific files
+launchSettings.json
+appsettings.Development.json
+appsettings.Local.json
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+
+# Entity Framework
+*.edmx.diagram
+migrations/
+efpt.config.json
+
+# SQL Server
+*.mdf
+*.ldf
+*.ndf
+
+# ============================================================
+# FRONTEND - Angular / Node.js
+# ============================================================
+
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Angular build
+dist/
+out-tsc/
+.angular/
+.ng/
+
+# IDE
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+environment.ts
+environment.prod.ts
+
+# Angular cache
+.cache/
+.parcel-cache/
+
+# Misc
+.DS_Store
+Thumbs.db
+*.log
+*.sublime-project
+*.sublime-workspace
+
+# ============================================================
+# PROJETO GERAL
+# ============================================================
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+.project
+.classpath
+
+# Temporary files
+*.tmp
+*.temp
+~*
+*.bak
+*.swp
+*.swo
+*~
+
+# Logs
+logs/
+*.log
+
+# Build outputs
+dist/
+build/
+out/
+
+# Database backups (keep versioned, but ignore local copies)
+*.sql.bak
+*.sql.old
+
+# Certificates and secrets (security)
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+*.crt
+
+# Dependencies
+vendor/

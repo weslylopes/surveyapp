@@ -1,0 +1,11 @@
+/* Filiais page scoped styles */
+.p-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+}

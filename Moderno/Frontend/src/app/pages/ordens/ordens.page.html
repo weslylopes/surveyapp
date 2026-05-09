@@ -1,0 +1,92 @@
+<section class="grid catalog-page">
+  <div class="col-12">
+    <p-card styleClass="hero-card">
+      <div class="hero-content">
+        <div>
+          <h2 class="m-0">Configurador de pesquisa</h2>
+          <p class="m-0 mt-2">Sequencia, texto e regras de execucao da pesquisa em uma grade unica.</p>
+        </div>
+        <button pButton type="button" icon="pi pi-refresh" label="Atualizar" class="p-button-outlined" (click)="carregarOrdens()"></button>
+      </div>
+    </p-card>
+  </div>
+
+  <div class="col-12">
+    @if (mensagemErro()) {
+      <p-message severity="error" [text]="mensagemErro() ?? ''"></p-message>
+    }
+    @if (mensagemSucesso()) {
+      <p-message severity="success" [text]="mensagemSucesso() ?? ''"></p-message>
+    }
+  </div>
+
+  <div class="col-12">
+    <p-card header="Lista da ordem" subheader="Clique em uma linha para editar a configuracao">
+      <p-table [value]="ordens()" [loading]="loading()" dataKey="idOrdem" [rows]="10" [paginator]="true" responsiveLayout="scroll">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Ordem</th>
+            <th>Definicao</th>
+            <th>Texto</th>
+            <th>Objeto</th>
+            <th>Tipo</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr class="clickable-row" (click)="selecionar(item)">
+            <td>{{ item.ordem }}</td>
+            <td>{{ item.definicao }}</td>
+            <td>{{ item.texto }}</td>
+            <td>{{ item.objeto }}</td>
+            <td>{{ item.tipoPesquisa }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+  </div>
+</section>
+
+<p-dialog [header]="tituloModal()" [modal]="true" [draggable]="false" [resizable]="false" [style]="{ width: 'min(54rem, 96vw)' }" [visible]="modalVisivel()" (visibleChange)="modalVisivel.set($event)">
+  <div class="grid">
+    <div class="col-12 md:col-6">
+      <label for="definicao" class="field-label">Definicao</label>
+      <p-dropdown id="definicao" [options]="definicaoOptions" optionLabel="label" optionValue="value" styleClass="w-full" [ngModel]="form().definicao" (ngModelChange)="atualizarDefinicao($event)"></p-dropdown>
+    </div>
+
+    <div class="col-12 md:col-6">
+      <label for="pergunta" class="field-label">Texto</label>
+      <p-dropdown id="pergunta" [options]="perguntas()" optionLabel="descricao" optionValue="idPergunta" styleClass="w-full" [ngModel]="form().idPergunta" (ngModelChange)="atualizarPergunta($event)"></p-dropdown>
+    </div>
+
+    @if (mostrarObjeto()) {
+      <div class="col-12 md:col-6">
+        <label for="objeto" class="field-label">Objeto</label>
+        <p-dropdown id="objeto" [options]="objetoOptions" optionLabel="label" optionValue="value" styleClass="w-full" [ngModel]="form().objeto" (ngModelChange)="atualizarObjeto($event)"></p-dropdown>
+      </div>
+    }
+
+    @if (mostrarTipoPesquisa()) {
+      <div class="col-12 md:col-6">
+        <label for="tipoPesquisa" class="field-label">Tipo da pesquisa</label>
+        <p-dropdown id="tipoPesquisa" [options]="tipoPesquisaOptions" optionLabel="label" optionValue="value" styleClass="w-full" [ngModel]="form().tipoAvalia" (ngModelChange)="atualizarTipoPesquisa($event)"></p-dropdown>
+      </div>
+    }
+
+    <div class="col-12 md:col-4">
+      <label for="sequencia" class="field-label">Ordem de execucao</label>
+      <p-inputNumber id="sequencia" [min]="1" [useGrouping]="false" [showButtons]="true" styleClass="w-full" [ngModel]="form().sequencia" (ngModelChange)="atualizarSequencia($event)"></p-inputNumber>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="actions">
+      @if (form().idOrdem) {
+        <button pButton type="button" icon="pi pi-trash" label="Excluir" class="p-button-danger p-button-outlined" (click)="removerEmEdicao()"></button>
+      }
+      <button pButton type="button" icon="pi pi-times" label="Cancelar" class="p-button-secondary" (click)="fecharModal()"></button>
+      <button pButton type="button" icon="pi pi-save" label="Salvar" [loading]="salvando()" (click)="salvar()"></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<button pButton type="button" icon="pi pi-plus" class="fab-new p-button-rounded p-button-lg" (click)="abrirNovoModal()" aria-label="Nova ordem"></button>

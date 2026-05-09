@@ -1,0 +1,52 @@
+<div class="login-page p-3 md:p-5">
+  <div class="login-grid">
+    <section class="welcome-panel">
+      <h1>SportAvalia</h1>
+      <p class="m-0">
+        Ambiente moderno com Angular + PrimeNG.
+        Faça login para acessar as areas privadas.
+      </p>
+      <small class="helper mt-3 block">
+        Exemplo seed: login lojaomatriz e senha 123.
+      </small>
+    </section>
+
+    <p-card header="Entrar no sistema" subheader="Use seu token JWT para acessar as rotas privadas">
+      <div class="flex flex-column gap-3">
+        @if (errorMessage()) {
+          <p-message severity="error" [text]="errorMessage() ?? ''"></p-message>
+        }
+
+        <span class="p-float-label">
+          <input
+            pInputText
+            id="login"
+            class="w-full"
+            [ngModel]="loginName()"
+            (ngModelChange)="loginName.set($event)" />
+          <label for="login">Login</label>
+        </span>
+
+        <span class="p-float-label">
+          <p-password
+            inputId="password"
+            [feedback]="false"
+            [toggleMask]="true"
+            styleClass="w-full"
+            inputStyleClass="w-full"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"></p-password>
+          <label for="password">Senha</label>
+        </span>
+
+        <button
+          pButton
+          type="button"
+          label="Entrar"
+          icon="pi pi-sign-in"
+          [loading]="loading()"
+          (click)="login()"></button>
+      </div>
+    </p-card>
+  </div>
+</div>

@@ -1,0 +1,254 @@
+<div class="p-3">
+
+  <!-- ── Cabeçalho e mensagens ─────────────────────────────────────── -->
+  <div class="flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <div>
+      <h2 class="m-0">Pesquisas</h2>
+      <small class="text-color-secondary">
+        @if (authService.isMatriz()) {
+          Pesquisas da Empresa (visíveis por todas as filiais)
+        } @else {
+          Pesquisas desta Filial + Default da Empresa. Sua Filial pode configurar o modo de salvamento.
+        }
+      </small>
+    </div>
+    @if (podeCriarPesquisa()) {
+      <button pButton type="button" icon="pi pi-plus" label="Nova Pesquisa" (click)="abrirNovo()"></button>
+    }
+  </div>
+
+  @if (mensagemErro()) {
+    <p-message severity="error" [text]="mensagemErro()!" styleClass="mb-3 w-full"></p-message>
+  }
+  @if (mensagemSucesso()) {
+    <p-message severity="success" [text]="mensagemSucesso()!" styleClass="mb-3 w-full"></p-message>
+  }
+
+  <!-- ── Tabela de Pesquisas ────────────────────────────────────────── -->
+  <p-card>
+    <p-table
+      [value]="pesquisas()"
+      [loading]="loading()"
+      [paginator]="true"
+      [rows]="10"
+      [rowHover]="true"
+      styleClass="p-datatable-sm"
+      responsiveLayout="scroll">
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Nome</th>
+          <th>Tipo</th>
+          <th>Escopo</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-p>
+        <tr>
+          <td>
+            <strong>{{ p.nome }}</strong>
+            @if (p.descricao) {
+              <br><small class="text-color-secondary">{{ p.descricao }}</small>
+            }
+          </td>
+          <td>{{ p.tipoPesquisa }}</td>
+          <td>
+            @if (p.idFilial) {
+              <p-tag severity="info" value="Filial"></p-tag>
+            } @else {
+              <p-tag severity="warn" value="Default Empresa"></p-tag>
+            }
+          </td>
+          <td>
+            <p-tag
+              [severity]="p.ativa ? 'success' : 'danger'"
+              [value]="p.ativa ? 'Ativa' : 'Inativa'">
+            </p-tag>
+          </td>
+          <td>
+            <div class="flex gap-2 flex-wrap">
+              <button
+                pButton
+                type="button"
+                icon="pi pi-qrcode"
+                class="p-button-text p-button-sm"
+                pTooltip="Copiar link QR Code"
+                (click)="copiarQrLink(p.qrCodeGuid)">
+              </button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-cog"
+                class="p-button-text p-button-sm"
+                pTooltip="Configurar para esta Filial"
+                (click)="abrirConfiguracaoFilial(p.id)"
+                [disabled]="!isFilial()">
+              </button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-trash"
+                severity="danger"
+                class="p-button-text p-button-sm"
+                pTooltip="Desativar"
+                (click)="desativar(p.id)">
+              </button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="5" class="text-center py-4">Nenhuma pesquisa encontrada.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+
+  <!-- ── Modal: Nova Pesquisa ───────────────────────────────────────── -->
+  <p-dialog
+    [visible]="modalVisivel()"
+    (visibleChange)="modalVisivel.set($event)"
+    [header]="tituloModal()"
+    [modal]="true"
+    [closable]="true"
+    [style]="{ width: '700px', maxWidth: '95vw' }"
+    [draggable]="false">
+
+    @if (mensagemErro() && modalVisivel()) {
+      <p-message severity="error" [text]="mensagemErro()!" styleClass="mb-3 w-full"></p-message>
+    }
+
+    <div class="flex flex-column gap-3">
+
+      <div class="p-field">
+        <label for="nome">Nome da Pesquisa *</label>
+        <input
+          pInputText
+          id="nome"
+          class="w-full"
+          placeholder="Ex: Avaliação de Atendimento"
+          [ngModel]="form().nome"
+          (ngModelChange)="atualizarFormNome($event)">
+      </div>
+
+      <div class="p-field">
+        <label for="descricao">Descricao *</label>
+        <textarea
+          pTextarea
+          id="descricao"
+          class="w-full"
+          rows="2"
+          [ngModel]="form().descricao"
+          (ngModelChange)="atualizarFormDescricao($event)">
+        </textarea>
+      </div>
+
+      <!-- Sequência de perguntas -->
+      <div>
+        <div class="flex align-items-center justify-content-between mb-2">
+          <strong>Sequência de Perguntas</strong>
+          <button pButton type="button" icon="pi pi-plus" class="p-button-sm p-button-outlined" label="Adicionar" (click)="adicionarOrdem()"></button>
+        </div>
+
+        @if (form().ordens.length === 0) {
+          <p class="text-color-secondary text-center py-2">Nenhuma pergunta adicionada.</p>
+        }
+
+        @for (ordem of form().ordens; track ordem.sequencia; let i = $index) {
+          <div class="ordem-row">
+            <span class="seq-badge">{{ ordem.sequencia }}</span>
+
+            <p-dropdown
+              [options]="perguntas()"
+              optionLabel="descricao"
+              optionValue="idPergunta"
+              placeholder="Selecione a pergunta"
+              styleClass="flex-1"
+              [ngModel]="ordem.idPergunta"
+              (ngModelChange)="atualizarOrdem(i, 'idPergunta', $event)">
+            </p-dropdown>
+
+            <p-dropdown
+              [options]="tiposAvalia"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Tipo (opcional)"
+              [showClear]="true"
+              styleClass="w-9rem"
+              [ngModel]="ordem.tipoAvalia"
+              (ngModelChange)="atualizarOrdem(i, 'tipoAvalia', $event)">
+            </p-dropdown>
+
+            <button
+              pButton
+              type="button"
+              icon="pi pi-arrow-up"
+              class="p-button-text p-button-sm"
+              [disabled]="i === 0"
+              (click)="moverOrdemParaCima(i)">
+            </button>
+
+            <button
+              pButton
+              type="button"
+              icon="pi pi-arrow-down"
+              class="p-button-text p-button-sm"
+              [disabled]="i === form().ordens.length - 1"
+              (click)="moverOrdemParaBaixo(i)">
+            </button>
+
+            <button
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              severity="danger"
+              class="p-button-text p-button-sm"
+              (click)="removerOrdem(i)">
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <button pButton type="button" label="Cancelar" severity="secondary" class="p-button-outlined" (click)="fecharModal()"></button>
+      <button pButton type="button" label="Salvar" icon="pi pi-check" [loading]="salvando()" (click)="salvar()"></button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- ── Modal: Configuração da Filial ─────────────────────────────── -->
+  <p-dialog
+    [visible]="modalConfigVisivel()"
+    (visibleChange)="modalConfigVisivel.set($event)"
+    header="Configuração desta Filial"
+    [modal]="true"
+    [closable]="true"
+    [style]="{ width: '420px', maxWidth: '95vw' }"
+    [draggable]="false">
+
+    <div class="flex flex-column gap-3 pt-2">
+      <div class="flex align-items-center gap-2">
+        <input
+          type="checkbox"
+          id="incremental"
+          [ngModel]="configForm().salvamentoIncremental"
+          (ngModelChange)="atualizarConfigIncremental($event)">
+        <label for="incremental">Salvar incrementalmente (passo a passo)</label>
+      </div>
+      <small class="text-color-secondary">
+        Quando ativado, cada resposta é enviada individualmente ao servidor.
+        Quando desativado, todas as respostas são enviadas ao finalizar.
+      </small>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <button pButton type="button" label="Cancelar" severity="secondary" class="p-button-outlined" (click)="modalConfigVisivel.set(false)"></button>
+      <button pButton type="button" label="Salvar Configuração" icon="pi pi-check" (click)="salvarConfiguracao()"></button>
+    </ng-template>
+  </p-dialog>
+
+</div>

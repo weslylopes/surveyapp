@@ -1,0 +1,153 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using Servidor.MODEL;
+using Servidor.BO;
+using CamadaWEB.ADM;
+
+namespace CamadaWEB.APP
+{
+    public partial class Indicar : System.Web.UI.Page
+    {
+        IList<Ordem> ListaOrdem = new List<Ordem>();
+        IList<Principal> objListaPrincipal;
+        int sequencia;
+        MistoBO objMistoBO = new MistoBO();
+        int IdFilial;
+        int IdMatriz;
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            try
+            {
+                //if ((IList<Ordem>)Application["ListaOrdem"] != null)
+                //    ListaOrdem = (IList<Ordem>)Application["ListaOrdem"];
+                //else 
+                if ((IList<Ordem>)Session["ListaOrdem"] != null)
+                    ListaOrdem = (IList<Ordem>)Session["ListaOrdem"];
+                //else
+                //    throw new Exception("Application E SESSION DA LISTAORDEM EXPIROU!");
+
+                //if ((int)Session["IdFilial"] == 0)
+                //    throw new Exception("SESSION FILIAL EXPIROU!");
+                //if ((int)Session["IdMatriz"] == 0)
+                //    throw new Exception("SESSION MATRIZ EXPIROU!");
+
+                //if ((int)Session["sequencia"] == 0)
+                //    throw new Exception("SESSION SEQUENCIA EXPIROU!");
+                //if ((IList<Principal>)Session["ListaPrincipal"] == null)
+                //    throw new Exception("SESSION LISTAPRINCIPAL EXPIROU!");
+
+                sequencia = (int)Session["sequencia"] + 1;
+                objListaPrincipal = ((IList<Principal>)Session["ListaPrincipal"]);
+                IdFilial = ((int)Session["IdFilial"]);
+                IdMatriz = ((int)Session["IdMatriz"]);
+
+                if (!IsPostBack)
+                {
+                    Montar();
+                }
+
+            }
+            catch (Exception erro)
+            {
+                ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "Mensagem de advertência", "alert('" + erro + "')", true);
+            }
+            finally
+            {
+                Response.AppendHeader("Refresh", "60; URL=IndexAPP.aspx?FILIAL=" + IdFilial + "&MATRIZ=" + IdMatriz);
+            }
+        }
+
+        protected void Montar()
+        {
+            try
+            {
+                if (ListaOrdem != null)
+                {
+                    foreach (var ordem in ListaOrdem)
+                    {
+                        if (ordem._Sequencia == sequencia)
+                        {
+                            lblDescricao.Text = ordem._Pergunta._Descricao.Replace("%", "<br>");
+                            lblDescricaoSX.Text = ordem._Pergunta._Descricao.Replace("%", "<br>");
+                        }                           
+                        
+                    }
+                }
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+        }
+
+        protected void Executar()
+        {
+            if (ListaOrdem != null)
+            {
+                if(sequencia + 1 > ListaOrdem.OrderBy(x => x._Sequencia).LastOrDefault()._Sequencia)
+                {
+                    var ordem = ListaOrdem.OrderBy(x => x._Sequencia).FirstOrDefault();
+                    var direct = objMistoBO.Redirect(ordem);
+                    var url = $"{direct}?FILIAL={IdFilial}&MATRIZ={IdMatriz}";
+                    Response.Redirect(url, false);
+                    return;
+                }
+                foreach (var ordem in ListaOrdem)
+                {   //soma mais hum para redirecionar a proxima ordem
+                    if (ordem._Sequencia == sequencia + 1)
+                    {
+                        Session["sequencia"] = sequencia;
+
+                        Response.Redirect(objMistoBO.Redirect(ordem), false);
+                    }
+                }
+            }
+        }
+
+        protected void ManterInfo(string valor)
+        {
+            try
+            {
+
+                Principal objPrincipal = new Principal();
+                objPrincipal._IdCliente = IdMatriz;
+                objPrincipal._IdFilial = IdFilial;
+                objPrincipal._IdObjeto = IdFilial;
+                objPrincipal._Objeto = "Filial";
+                objPrincipal._TipoPesquisa = "SimNao";
+                objPrincipal._Nota = valor;
+
+                objListaPrincipal.Add(objPrincipal);
+                PrincipalBO objPrincipalBO = new PrincipalBO();
+                objPrincipalBO.GravarLista(objListaPrincipal, valor); 
+                
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+        }
+
+        protected void Indicar1_Click(object sender, ImageClickEventArgs e)
+        {
+            
+                ManterInfo("1");
+                Executar();
+            
+        }
+
+        protected void Indicar2_Click(object sender, ImageClickEventArgs e)
+        {
+            
+                ManterInfo("2");
+                Executar();
+            
+        }
+    }
+}

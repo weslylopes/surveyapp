@@ -1,0 +1,159 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Master.master.cs" Inherits="CamadaWEB.APP.Master" %>
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+
+    <title>SISREPORT</title>
+
+    <!-- Bootstrap Core CSS -->
+    <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Font Awesome CSS -->
+    <link href="css/font-awesome.min.css" rel="stylesheet" />
+
+    <!-- Custom CSS -->
+    <link href="css/animate.css" rel="stylesheet" />
+
+    <!-- Custom CSS -->
+    <link href="css/style.css" rel="stylesheet" />
+
+    <link href="css/styles.css" rel="stylesheet" />
+
+   
+
+    <!-- Custom Fonts -->
+    <link href='http://fonts.googleapis.com/css?family=Lobster' rel='stylesheet' type='text/css' />
+
+
+    <!-- Template js -->
+    <script src="js/jquery-2.1.1.min.js"></script>
+    <script src="bootstrap/js/bootstrap.min.js"></script>
+    <script src="js/jquery.appear.js"></script>
+    <script src="js/contact_me.js"></script>
+    <%--<script src="js/jqBootstrapValidation.js"></script>--%>
+    <script src="../js/Mascaras.js"></script>
+    <script src="js/modernizr.custom.js"></script>
+    <script src="js/script.js"></script>
+
+    <%--animação de texto tipo painel digital--%>
+    <link href="css/animateText.css" rel="stylesheet" />
+    <script src="js/textillate.js"></script>
+
+    <%--animação de esferas rodando
+    <script src="js/jquery.circulate.js"></script>
+    <script src="js/jquery.easing.1.2.js"></script>--%>
+    
+
+    <!--[if lt IE 9]>
+            <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+            <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+        <![endif]-->
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div>
+            <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+            </asp:ContentPlaceHolder>
+        </div>
+        <div class="copyright text-center navbar-fixed-bottom hidden-xs">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div>
+                            <a href="http://sisreport.com" target="_blank">SISREPORT</a>
+                             - Design & Desenvolvimento - 
+                            <a href="https://sisreport.com" target="_blank">ADS VIEIRA</a>  
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+       
+         <script>
+        //desabilitar barra de scroll das páginas
+             $("body").css("overflow", "hidden");
+
+         //animação para texto
+         $('.anime').textillate({
+             loop: true,
+             in: {
+                 effect: 'fadeInRightBig',
+                 delayScale: 1,
+                 delay: 80
+
+             },
+             out: {
+                 effect: 'fadeOutLeftBig',
+                 sequence: true
+             }
+         });
+
+        //animação de circulação de esferas
+         //if ($(window).width() < 1003) {
+         //    $("#pOne").circulate({
+         //        speed: 900,
+         //        width: -270,
+         //        height: 50,
+         //        loop: true,
+         //        zIndexValues: [1, 80, 80, 1]
+         //    });
+
+         //    $("#pTwo").circulate({
+         //        speed: 950,
+         //        width: 270,
+         //        height: 50,
+         //        loop: true,
+         //        zIndexValues: [1, 70, 70, 1]
+         //    });
+
+         //    $("#pThree").circulate({
+         //        speed: 800,
+         //        width: -20,
+         //        height: 270,
+         //        loop: true,
+         //        zIndexValues: [80, 80, 1, 1]
+         //    });
+         //}
+         //else {
+         //    $("#pOne").circulate({
+         //        speed: 900,
+         //        width: -370,
+         //        height: 50,
+         //        loop: true,
+         //        zIndexValues: [1, 80, 80, 1]
+         //    });
+
+         //    $("#pTwo").circulate({
+
+         //        speed: 950,
+         //        width: 370,
+         //        height: 50,
+         //        loop: true,
+         //        zIndexValues: [30, 70, 70, 30]
+         //    });
+
+         //    $("#pThree").circulate({
+
+         //        speed: 800,
+         //        width: -20,
+         //        height: 370,
+         //        loop: true,
+         //        zIndexValues: [80, 80, 1, 1]
+         //    });
+         //}
+            
+        
+    </script>
+    </form>
+
+</body>
+</html>

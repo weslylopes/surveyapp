@@ -1,0 +1,199 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="MasterAdm.master.cs" Inherits="CamadaWEB.ADM.MasterAdm" %>
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Filial</title>
+    <!-- BOOTSTRAP STYLES-->
+    <link href="assets/css/bootstrap.css" rel="stylesheet" />
+    <!-- FONTAWESOME ICONS STYLES-->
+    <link href="assets/css/font-awesome.css" rel="stylesheet" />
+    <!--CUSTOM STYLES-->
+    <link href="assets/css/style.css" rel="stylesheet" />
+    <!-- HTML5 Shiv and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+
+    <script src="../Scripts/jquery-2.1.4.js"></script>
+ 
+    <script src="../js/highcharts.js"></script>
+    <script src="../js/highcharts-3d.js"></script>
+    <script src="../js/exporting.js"></script>
+
+  
+
+
+
+    <link href="../css/bootstrap-datetimepicker.css" rel="stylesheet" />
+    
+
+    <script src="assets/js/jquery.Jcrop.js"></script>
+    <link href="assets/css/jquery.Jcrop.css" rel="stylesheet" />
+  
+    <%--Ativa o popup hover dos elementos de informação --%>
+    <script type="text/javascript">
+                    $(document).ready(function(){
+                        $('[data-toggle="popover"]').popover({
+                            placement : 'auto left',
+                            trigger : 'hover',
+                            delay:{ show: 200, hide: 100 }
+                        });
+                    });
+
+                    
+
+                    
+                </script>
+
+    
+    
+
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div id="wrapper">
+            <nav class="navbar navbar-default navbar-cls-top " role="navigation" style="margin-bottom: 0">
+                <div class="navbar-header">
+                    <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".sidebar-collapse">
+                        <span class="sr-only">Toggle navigation</span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="navbar-brand" href="#">ADMIN FILIAL
+
+                    </a>
+                </div>
+
+                <div class="notifications-wrapper">
+                    <ul class="nav">
+                        <li style="padding-left: 35px;">
+                            <h3>
+                                <asp:Label ID="lblNomeFantasia" runat="server" Text="" CssClass="text-left"></asp:Label></h3>
+                        </li>
+                        <li class="dropdown pull-right">
+                            <a class="dropdown-toggle" data-toggle="dropdown" href="#">
+                                <i class="fa fa-user fa-2x"></i><i class="fa fa-caret-down fa-2x"></i>
+                            </a>
+                            <ul class="dropdown-menu dropdown-user">
+
+                                <li><a href="../Index.aspx"><i class="fa fa-sign-out"></i>Sair</a>
+                                </li>
+                                <li class="divider"></li>
+                            </ul>
+                        </li>
+                        
+                    </ul>
+
+                </div>
+            </nav>
+            <!-- /. NAV TOP  -->
+            <nav class="navbar-default navbar-side" role="navigation">
+                <div class="sidebar-collapse">
+                    <ul class="nav" id="main-menu">
+                        <li>
+                            <div class="user-img-div">
+                                
+                                <asp:Image ID="imgFoto" style="height: 85px; max-width: 112%;" runat="server" class="img-circle"  />
+
+                            </div>
+
+                        </li>
+                        <li>
+                            <a href="#" class="active-menu"><strong>
+                                <asp:Label ID="lblCliente" runat="server" Text=""></asp:Label>
+                            </strong></a>
+                        </li>
+                        <li>
+                            <a href="IndexAdm.aspx"><i class="fa fa-home "></i>Início</a>
+                        </li>
+                        <li>
+                            <a href="WFFuncionario.aspx"><i class="fa fa-users "></i>Funcionários</a>
+                        </li>
+                        <li>
+                            <a href="WFPergunta.aspx"><i class="fa fa-question-circle "></i>Perguntas </a>
+
+                        </li>
+
+                        <li>
+                            <a href="WFOrdem.aspx"><i class="fa fa-cog fa-spin "></i>Configurador </a>
+
+                        </li>
+
+
+                        <li>
+                            <a href="WFManterLogin.aspx"><i class="fa fa-sign-out "></i>Login de Pesquisa</a>
+                        </li>
+
+                        <li>
+                            <a href="#"><i class="fa fa-area-chart "></i>Relatórios <span class="fa arrow"></span></a>
+                            <ul class="nav nav-second-level">
+                                <li>
+                                    <a href="WFChart02.aspx"><i class="fa fa-bar-chart "></i>Sintético</a>
+                                </li>
+                                <li>
+                                    <a href="WFChart01.aspx"><i class="fa fa-pie-chart "></i>Analítico</a>
+                                </li>                                
+                            </ul>
+                        </li>
+                        
+
+                    </ul>
+                </div>
+
+            </nav>
+            <!-- /. SIDEBAR MENU (navbar-side) -->
+            <div id="page-wrapper" class="page-wrapper-cls">
+                <div id="page-inner">                    
+
+
+
+
+                    <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+                    </asp:ContentPlaceHolder>
+                    <!-- /. PAGE INNER  -->
+                </div>
+                <!-- /. PAGE WRAPPER  -->
+            </div>
+        </div>
+        <!-- /. WRAPPER  -->
+        <footer>
+            &copy; 2015 ADSVIEIRA | By : <a href="http://www.sisreport.com/" target="_blank">SISREPORT.COM.BR</a>
+        </footer>
+        <!-- /. FOOTER  -->
+        
+        <!-- BOOTSTRAP SCRIPTS -->
+        <script src="assets/js/bootstrap.js"></script>
+        <!-- METISMENU SCRIPTS -->
+        <script src="assets/js/jquery.metisMenu.js"></script>
+        <!-- CUSTOM SCRIPTS -->
+        <script src="assets/js/custom.js"></script>
+
+        <script src="../js/bootstrap-datetimepicker.js"></script>
+        <script src="../js/bootstrap-datetimepicker.pt-BR.js"></script>
+
+        <script>
+            $('.form_date').datetimepicker({
+                language: 'pt-BR',
+                weekStart: 1,
+                todayBtn: 1,
+                autoclose: 1,
+                todayHighlight: 1,
+                startView: 2,
+                minView: 2,
+                forceParse: 0,
+                orientation:'top left'
+            });
+        </script>
+
+    </form>
+</body>
+</html>

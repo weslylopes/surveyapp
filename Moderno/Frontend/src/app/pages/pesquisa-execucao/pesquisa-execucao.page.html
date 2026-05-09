@@ -1,0 +1,80 @@
+<div class="execucao-shell">
+
+  <!-- ── Topo: progresso ──────────────────────────────────────────── -->
+  @if (contrato(); as c) {
+    <header class="execucao-header">
+      <h2 class="pesquisa-nome">{{ c.nomePesquisa }}</h2>
+      <span class="progress-label">{{ stepAtual() }} / {{ totalSteps() }}</span>
+      <p-progressBar
+        [value]="progresso()"
+        [showValue]="false"
+        styleClass="progress-bar">
+      </p-progressBar>
+    </header>
+  }
+
+  @if (status() === 'respondendo' && mensagemErro()) {
+    <p-message severity="warn" [text]="mensagemErro()!" styleClass="w-full mb-3"></p-message>
+  }
+
+  <!-- ── Estado: carregando ─────────────────────────────────────── -->
+  @if (status() === 'carregando') {
+    <div class="estado-central">
+      <p-progressSpinner strokeWidth="4"></p-progressSpinner>
+      <p>Carregando pesquisa...</p>
+    </div>
+  }
+
+  <!-- ── Estado: respondendo (step dinâmico via Factory) ──────── -->
+  <main class="step-area" [class.oculto]="status() !== 'respondendo'">
+    <p-card styleClass="step-card">
+      <!-- ViewContainerRef âncora para o Factory Pattern — sempre no DOM -->
+      <ng-container #stepHost></ng-container>
+    </p-card>
+  </main>
+
+  <!-- ── Estado: finalizando ───────────────────────────────────── -->
+  @if (status() === 'finalizando') {
+    <div class="estado-central">
+      <p-progressSpinner strokeWidth="4"></p-progressSpinner>
+      <p>Registrando suas respostas...</p>
+    </div>
+  }
+
+  <!-- ── Estado: concluído ─────────────────────────────────────── -->
+  @if (status() === 'concluido') {
+    <div class="estado-central estado-sucesso">
+      <i class="pi pi-check-circle icone-sucesso"></i>
+      <h2>Avaliação concluída!</h2>
+      <p>{{ mensagemConclusao() }}</p>
+      <button
+        pButton
+        type="button"
+        label="Nova avaliação"
+        icon="pi pi-refresh"
+        severity="success"
+        styleClass="p-button-rounded"
+        (click)="reiniciar()">
+      </button>
+    </div>
+  }
+
+  <!-- ── Estado: erro ───────────────────────────────────────────── -->
+  @if (status() === 'erro') {
+    <div class="estado-central estado-erro">
+      <i class="pi pi-exclamation-triangle icone-erro"></i>
+      <h2>Ops!</h2>
+      <p-message severity="error" [text]="mensagemErro() ?? 'Erro desconhecido'"></p-message>
+      <button
+        pButton
+        type="button"
+        label="Voltar ao início"
+        icon="pi pi-home"
+        severity="secondary"
+        styleClass="p-button-rounded mt-3"
+        (click)="reiniciar()">
+      </button>
+    </div>
+  }
+
+</div>
