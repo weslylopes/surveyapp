@@ -90,7 +90,8 @@ export class EstrelasStepComponent implements ISurveyStep {
       idPergunta: this.ordem.idPergunta,
       valor: String(nota),
       nota,
-      idFuncionario: null
+      idPessoa: null,
+      idProduto: null
     };
     this.onResposta(resposta);
   }

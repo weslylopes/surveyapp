@@ -7,8 +7,15 @@ namespace Moderno.Backend.Domain.Entities;
 public class Filial
 {
     [Key]
-    [Column("idfilial")]
-    public int IdFilial { get; set; }
+    [Column("id")]
+    public int Id { get; set; }
+
+    [NotMapped]
+    public int IdFilial
+    {
+        get => Id;
+        set => Id = value;
+    }
 
     [Column("razaosocial")]
     [MaxLength(255)]
@@ -49,7 +56,7 @@ public class Filial
     [MaxLength(20)]
     public string? Terminal { get; set; }
 
-    [Column("idcliente")]
+    [Column("id_cliente")]
     public int IdCliente { get; set; }
 
     [ForeignKey(nameof(IdCliente))]

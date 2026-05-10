@@ -19,7 +19,7 @@ public sealed class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbConte
         // Connection string usada apenas em tempo de design (migrations).
         // Em produção, a connection string vem do appsettings.json via AddInfrastructure().
         var connectionString = Environment.GetEnvironmentVariable("MIGRATION_CONNECTION_STRING")
-            ?? "Server=(localdb)\\mssqllocaldb;Database=ProjetoMigracaoDb;Trusted_Connection=True;";
+            ?? "Server=(localdb)\\mssqllocaldb;Database=SurveyApp;Trusted_Connection=True;TrustServerCertificate=True;";
 
         optionsBuilder.UseSqlServer(connectionString,
             sql => sql.MigrationsAssembly(typeof(AppDbContextFactory).Assembly.FullName));

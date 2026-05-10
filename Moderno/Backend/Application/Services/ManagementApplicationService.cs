@@ -225,6 +225,76 @@ public class ManagementApplicationService(AppDbContext context) : IManagementApp
         await context.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task<int> UpsertPessoaAsync(PessoaUpsertDto dto, CancellationToken cancellationToken = default)
+    {
+        ValidatePessoa(dto);
+        var entity = dto.IdPessoa == 0
+            ? new Funcionario()
+            : await context.Funcionarios.FirstAsync(x => x.Id == dto.IdPessoa, cancellationToken);
+
+        entity.IdCliente = dto.IdCliente;
+        entity.IdFilial = dto.IdFilial;
+        entity.Nome = dto.Nome;
+        entity.Sobrenome = dto.Sobrenome;
+        entity.Profissao = dto.Profissao;
+        entity.Endereco = dto.Endereco;
+        entity.Bairro = dto.Bairro;
+        entity.Cidade = dto.Cidade;
+        entity.Rg = dto.Rg;
+        entity.Cpf = dto.Cpf;
+        entity.DataNascimento = dto.DataNascimento;
+        entity.Foto = dto.Foto;
+        entity.Estado = dto.Estado;
+        entity.IdTipo = dto.IdTipo;
+        entity.HoraEntrada = dto.HoraEntrada;
+        entity.HoraSaida = dto.HoraSaida;
+        entity.Status = dto.Status;
+        entity.Deletado = false;
+        entity.ImgText = NormalizeImgText(dto.ImgText);
+
+        if (dto.IdPessoa == 0)
+        {
+            await context.Funcionarios.AddAsync(entity, cancellationToken);
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+        return entity.Id;
+    }
+
+    public async Task<PessoaDto?> ObterPessoaPorIdAsync(int idPessoa, CancellationToken cancellationToken = default)
+    {
+        var entity = await context.Funcionarios
+            .AsNoTracking()
+            .Include(x => x.Tipo)
+            .FirstOrDefaultAsync(x => x.Id == idPessoa, cancellationToken);
+
+        return entity is null ? null : MapPessoaDto(entity);
+    }
+
+    public async Task<List<PessoaDto>> BuscarPessoasPorNomeAsync(int idFilial, string? nome, CancellationToken cancellationToken = default)
+    {
+        var query = context.Funcionarios
+            .AsNoTracking()
+            .Include(x => x.Tipo)
+            .Where(x => x.IdFilial == idFilial && !x.Deletado);
+
+        if (!string.IsNullOrWhiteSpace(nome))
+        {
+            var termo = $"%{nome.Trim()}%";
+            query = query.Where(x => EF.Functions.Like(x.Nome ?? string.Empty, termo));
+        }
+
+        var items = await query
+            .OrderBy(x => x.Nome)
+            .ThenBy(x => x.Sobrenome)
+            .ToListAsync(cancellationToken);
+
+        return items.Select(MapPessoaDto).ToList();
+    }
+
+    public Task InativarPessoaAsync(int idPessoa, CancellationToken cancellationToken = default)
+        => InativarFuncionarioAsync(idPessoa, cancellationToken);
+
     public async Task<int> UpsertFuncaoAsync(FuncaoUpsertDto dto, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(dto.Nome))
@@ -275,6 +345,63 @@ public class ManagementApplicationService(AppDbContext context) : IManagementApp
             ?? throw new Exception("FUNÇÃO NÃO ENCONTRADA!");
 
         entity.Inativo = true;
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<int> UpsertTipoAsync(TipoUpsertDto dto, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Nome))
+        {
+            throw new Exception("CAMPO: TIPO, NÃO PODE SER VAZIO!");
+        }
+
+        var entity = dto.IdTipo == 0
+            ? new Funcao()
+            : await context.Funcoes.FirstAsync(x => x.Id == dto.IdTipo, cancellationToken);
+
+        entity.IdCliente = dto.IdCliente;
+        entity.IdFilial = dto.IdFilial;
+        entity.Nome = dto.Nome;
+        entity.Contexto = string.IsNullOrWhiteSpace(dto.Contexto) ? "Ambos" : dto.Contexto;
+        entity.Ativo = dto.Ativo;
+
+        if (dto.IdTipo == 0)
+        {
+            await context.Funcoes.AddAsync(entity, cancellationToken);
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+        return entity.Id;
+    }
+
+    public async Task<List<TipoDto>> ListarTiposFilialAsync(int idFilial, string? contexto, bool somenteAtivos, CancellationToken cancellationToken = default)
+    {
+        var query = context.Funcoes
+            .AsNoTracking()
+            .Where(x => x.IdFilial == idFilial);
+
+        if (somenteAtivos)
+        {
+            query = query.Where(x => x.Ativo);
+        }
+
+        if (!string.IsNullOrWhiteSpace(contexto))
+        {
+            query = query.Where(x => x.Contexto == contexto || x.Contexto == "Ambos");
+        }
+
+        var items = await query.OrderBy(x => x.Nome).ToListAsync(cancellationToken);
+
+        return items.Select(x => new TipoDto(x.Id, x.IdCliente, x.IdFilial, x.Nome, x.Contexto, x.Ativo)).ToList();
+    }
+
+    public async Task InativarTipoAsync(int idTipo, CancellationToken cancellationToken = default)
+    {
+        var entity = await context.Funcoes
+            .FirstOrDefaultAsync(x => x.Id == idTipo, cancellationToken)
+            ?? throw new Exception("TIPO NÃO ENCONTRADO!");
+
+        entity.Ativo = false;
         await context.SaveChangesAsync(cancellationToken);
     }
 
@@ -448,6 +575,88 @@ public class ManagementApplicationService(AppDbContext context) : IManagementApp
         await context.SaveChangesAsync(cancellationToken);
 
         return new LoginCreatedDto(entity.IdLogin, entity.LoginNome ?? string.Empty, entity.TipoAcesso ?? "AVALIACAO", entity.IdFilial, entity.IdCliente);
+    }
+
+    public async Task<int> UpsertSorteioAsync(SorteioUpsertDto dto, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Titulo))
+        {
+            throw new Exception("CAMPO: TITULO, NÃO PODE SER VAZIO!");
+        }
+
+        var entity = dto.Id == 0
+            ? new Sorteio { DataCriacao = DateTime.UtcNow }
+            : await context.Sorteios.FirstAsync(x => x.Id == dto.Id, cancellationToken);
+
+        entity.IdCliente = dto.IdCliente;
+        entity.IdFilial = dto.IdFilial;
+        entity.Titulo = dto.Titulo;
+        entity.Descricao = dto.Descricao;
+        entity.Imagem = dto.Imagem;
+        entity.LabelCampo = dto.LabelCampo;
+        entity.TipoCampo = dto.TipoCampo;
+        entity.Ativo = dto.Ativo;
+
+        if (dto.Id == 0)
+        {
+            await context.Sorteios.AddAsync(entity, cancellationToken);
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+        return entity.Id;
+    }
+
+    public async Task<SorteioDto?> ObterSorteioPorIdAsync(int idSorteio, CancellationToken cancellationToken = default)
+    {
+        var item = await context.Sorteios
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == idSorteio, cancellationToken);
+
+        return item is null ? null : new SorteioDto(item.Id, item.IdFilial, item.IdCliente, item.Titulo, item.Descricao, item.Imagem, item.LabelCampo, item.TipoCampo, item.Ativo, item.DataCriacao);
+    }
+
+    public async Task<List<SorteioDto>> ListarSorteiosAsync(int idFilial, CancellationToken cancellationToken = default)
+    {
+        var items = await context.Sorteios
+            .AsNoTracking()
+            .Where(x => x.IdFilial == idFilial)
+            .OrderByDescending(x => x.DataCriacao)
+            .ToListAsync(cancellationToken);
+
+        return items.Select(item => new SorteioDto(item.Id, item.IdFilial, item.IdCliente, item.Titulo, item.Descricao, item.Imagem, item.LabelCampo, item.TipoCampo, item.Ativo, item.DataCriacao)).ToList();
+    }
+
+    public async Task RemoverSorteioAsync(int idSorteio, CancellationToken cancellationToken = default)
+    {
+        var entity = await context.Sorteios
+            .FirstOrDefaultAsync(x => x.Id == idSorteio, cancellationToken)
+            ?? throw new Exception("SORTEIO NÃO ENCONTRADO!");
+
+        context.Sorteios.Remove(entity);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<List<ParticipanteSorteioDto>> ListarParticipantesSorteioFilialAsync(int idFilial, CancellationToken cancellationToken = default)
+    {
+        var items = await context.ParticipantesSorteio
+            .AsNoTracking()
+            .Where(x => x.IdFilial == idFilial)
+            .OrderByDescending(x => x.DataParticipacao)
+            .ToListAsync(cancellationToken);
+
+        return items.Select(MapParticipanteSorteioDto).ToList();
+    }
+
+    public async Task<List<ParticipanteSorteioDto>> ListarParticipantesSorteioClienteAsync(int idCliente, CancellationToken cancellationToken = default)
+    {
+        var items = await context.ParticipantesSorteio
+            .AsNoTracking()
+            .Include(x => x.Sorteio)
+            .Where(x => x.Sorteio != null && x.Sorteio.IdCliente == idCliente)
+            .OrderByDescending(x => x.DataParticipacao)
+            .ToListAsync(cancellationToken);
+
+        return items.Select(MapParticipanteSorteioDto).ToList();
     }
 
     public Task<List<Funcionario>> ListarFuncionariosFilialAsync(int idFilial, CancellationToken cancellationToken = default)
@@ -627,6 +836,24 @@ public class ManagementApplicationService(AppDbContext context) : IManagementApp
         if (string.IsNullOrWhiteSpace(dto.Status)) throw new Exception("CAMPO: Status, NÃO PODE SER VAZIO!");
     }
 
+    private static void ValidatePessoa(PessoaUpsertDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Nome)) throw new Exception("CAMPO: NOME, NÃO PODE SER VAZIO!");
+        if (string.IsNullOrWhiteSpace(dto.Rg)) throw new Exception("CAMPO: RG, NÃO PODE SER VAZIO!");
+        if (string.IsNullOrWhiteSpace(dto.Sobrenome)) throw new Exception("CAMPO: SOBRENOME, NÃO PODE SER VAZIO!");
+        if (!DateTime.TryParse(dto.DataNascimento.ToString(CultureInfo.InvariantCulture), out _)) throw new Exception("CAMPO: DATA DE NASCIMENTO, INVÁLIDO!");
+        if (string.IsNullOrWhiteSpace(dto.Cpf)) throw new Exception("CAMPO: CPF, NÃO PODE SER VAZIO!");
+        if (string.IsNullOrWhiteSpace(dto.Endereco)) throw new Exception("CAMPO: ENDEREÇO, NÃO PODE SER VAZIO!");
+        if (string.IsNullOrWhiteSpace(dto.Bairro)) throw new Exception("CAMPO: BAIRRO, NÃO PODE SER VAZIO!");
+        if (string.IsNullOrWhiteSpace(dto.Cidade)) throw new Exception("CAMPO: CIDADE, NÃO PODE SER VAZIO!");
+        if (string.IsNullOrWhiteSpace(dto.Estado)) throw new Exception("CAMPO: ESTADO, NÃO PODE SER VAZIO!");
+        if (string.IsNullOrWhiteSpace(dto.Foto)) throw new Exception("CAMPO: FOTO, NÃO PODE SER VAZIO!");
+        if (string.IsNullOrWhiteSpace(dto.Profissao)) throw new Exception("CAMPO: PROFISSÃO, NÃO PODE SER VAZIO!");
+        if (string.IsNullOrWhiteSpace(dto.HoraEntrada)) throw new Exception("CAMPO: HORA DE ENTRADA, NÃO PODE SER VAZIO!");
+        if (string.IsNullOrWhiteSpace(dto.HoraSaida)) throw new Exception("CAMPO: HORA DE SAIDA, NÃO PODE SER VAZIO!");
+        if (string.IsNullOrWhiteSpace(dto.Status)) throw new Exception("CAMPO: Status, NÃO PODE SER VAZIO!");
+    }
+
     private static void MapCliente(ClienteUpsertDto dto, Cliente entity)
     {
         entity.RazaoSocial = dto.RazaoSocial;
@@ -758,4 +985,31 @@ public class ManagementApplicationService(AppDbContext context) : IManagementApp
             x.ImgText,
             x.Status,
             x.Deletado);
+
+    private static PessoaDto MapPessoaDto(Funcionario x)
+        => new(
+            x.Id,
+            x.IdCliente,
+            x.IdFilial,
+            x.Nome,
+            x.Sobrenome,
+            x.Profissao,
+            x.Endereco,
+            x.Bairro,
+            x.Cidade,
+            x.Rg,
+            x.Cpf,
+            x.DataNascimento,
+            x.Foto,
+            x.Estado,
+            x.IdTipo,
+            x.Tipo?.Nome,
+            x.HoraEntrada,
+            x.HoraSaida,
+            x.ImgText,
+            x.Status,
+            x.Deletado);
+
+    private static ParticipanteSorteioDto MapParticipanteSorteioDto(ParticipanteSorteio x)
+        => new(x.Id, x.IdSorteio, x.IdPesquisa, x.IdFilial, x.IdResultado, x.NumeroContribuinte, x.DataParticipacao);
 }

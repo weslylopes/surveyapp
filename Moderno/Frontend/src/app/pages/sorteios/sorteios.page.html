@@ -1,0 +1,113 @@
+<section class="grid sorteios-page">
+  <div class="col-12">
+    <p-card styleClass="hero-card">
+      <div class="hero-content">
+        <div>
+          <h2 class="m-0">Sorteios</h2>
+          <p class="m-0 mt-2">Configure sorteios vinculados às pesquisas. Participantes são registrados automaticamente na finalização.</p>
+        </div>
+        <div class="actions">
+          <button pButton type="button" icon="pi pi-list" label="Participantes" class="p-button-outlined"
+            routerLink="/sorteios/participantes"></button>
+          <button pButton type="button" icon="pi pi-refresh" label="Atualizar" class="p-button-outlined" (click)="carregarSorteios()"></button>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <div class="col-12">
+    @if (mensagemErro()) {
+      <p-message severity="error" [text]="mensagemErro() ?? ''"></p-message>
+    }
+    @if (mensagemSucesso()) {
+      <p-message severity="success" [text]="mensagemSucesso() ?? ''"></p-message>
+    }
+  </div>
+
+  <div class="col-12">
+    <p-card header="Lista de sorteios" subheader="Consulta e manutenção">
+      <p-table [value]="sorteios()" [loading]="loading()" dataKey="idSorteio"
+        responsiveLayout="scroll" [rows]="10" [paginator]="true">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Título</th>
+            <th>Campo de participação</th>
+            <th>Tipo do campo</th>
+            <th>Status</th>
+            <th>Criado em</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr class="clickable-row" (click)="selecionar(item)">
+            <td>{{ item.titulo }}</td>
+            <td>{{ item.labelCampo || '-' }}</td>
+            <td>{{ item.tipoCampo || '-' }}</td>
+            <td><p-tag [severity]="severityPorAtivo(item.ativo)" [value]="item.ativo ? 'Ativo' : 'Inativo'"></p-tag></td>
+            <td>{{ item.dataCriacao | date:'dd/MM/yyyy' }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+  </div>
+</section>
+
+<p-dialog [header]="tituloFormulario()" [modal]="true" [draggable]="false" [resizable]="false"
+  [style]="{ width: 'min(680px, 96vw)' }" [visible]="modalVisivel()" (visibleChange)="modalVisivel.set($event)">
+  <div class="grid form-grid">
+    <div class="col-12">
+      <label class="field-label">Título *</label>
+      <input pInputText class="w-full" [ngModel]="form().titulo" (ngModelChange)="atualizarTexto('titulo', $event)" />
+    </div>
+
+    <div class="col-12">
+      <label class="field-label">Descrição</label>
+      <textarea pInputTextarea class="w-full" rows="3"
+        [ngModel]="form().descricao" (ngModelChange)="atualizarTexto('descricao', $event)"></textarea>
+    </div>
+
+    <div class="col-12">
+      <label class="field-label">Imagem (URL)</label>
+      <input pInputText class="w-full" [ngModel]="form().imagem" (ngModelChange)="atualizarTexto('imagem', $event)" />
+    </div>
+
+    <div class="col-12 md:col-7">
+      <label class="field-label">Label do campo de participação *</label>
+      <input pInputText class="w-full" placeholder="Ex: CPF, E-mail, Número de cliente"
+        [ngModel]="form().labelCampo" (ngModelChange)="atualizarTexto('labelCampo', $event)" />
+    </div>
+
+    <div class="col-12 md:col-5">
+      <label class="field-label">Tipo do campo</label>
+      <p-dropdown [options]="tipoCampoOptions" optionLabel="label" optionValue="value" styleClass="w-full"
+        [ngModel]="form().tipoCampo" (ngModelChange)="atualizarTipoCampo($event)">
+      </p-dropdown>
+    </div>
+
+    <div class="col-12">
+      <label class="field-label">Status</label>
+      <div class="switch-row">
+        <p-tag [severity]="severityPorAtivo(form().ativo)" [value]="form().ativo ? 'Ativo' : 'Inativo'"></p-tag>
+        <button pButton type="button" [label]="form().ativo ? 'Desativar' : 'Ativar'"
+          [class]="form().ativo ? 'p-button-danger p-button-sm p-button-outlined' : 'p-button-success p-button-sm p-button-outlined'"
+          (click)="toggleAtivo()">
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="actions">
+      @if (form().idSorteio) {
+        <button pButton type="button" icon="pi pi-trash" label="Inativar"
+          class="p-button-danger p-button-outlined" (click)="inativar(form().idSorteio!)">
+        </button>
+      }
+      <button pButton type="button" icon="pi pi-times" label="Cancelar" class="p-button-secondary" (click)="fecharModal()"></button>
+      <button pButton type="button" icon="pi pi-save" label="Salvar" [loading]="salvando()" (click)="salvar()"></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<button pButton type="button" icon="pi pi-plus" class="fab-new p-button-rounded p-button-lg"
+  (click)="abrirNovoModal()" aria-label="Novo sorteio">
+</button>

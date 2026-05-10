@@ -146,8 +146,54 @@ public sealed record FuncionarioSelectionResultDto(
     FuncionarioDto? SelecionadoAutomaticamente,
     List<FuncionarioDto> Candidatos);
 
+public sealed record PessoaUpsertDto(
+    int IdPessoa,
+    int IdCliente,
+    int IdFilial,
+    string? Nome,
+    string? Sobrenome,
+    string? Profissao,
+    string? Endereco,
+    string? Bairro,
+    string? Cidade,
+    string? Rg,
+    string? Cpf,
+    DateTime DataNascimento,
+    string? Foto,
+    string? Estado,
+    int? IdTipo,
+    string? HoraEntrada,
+    string? HoraSaida,
+    string? ImgText,
+    string? Status);
+
+public sealed record PessoaDto(
+    int IdPessoa,
+    int IdCliente,
+    int IdFilial,
+    string? Nome,
+    string? Sobrenome,
+    string? Profissao,
+    string? Endereco,
+    string? Bairro,
+    string? Cidade,
+    string? Rg,
+    string? Cpf,
+    DateTime DataNascimento,
+    string? Foto,
+    string? Estado,
+    int? IdTipo,
+    string? NomeTipo,
+    string? HoraEntrada,
+    string? HoraSaida,
+    string? ImgText,
+    string? Status,
+    bool Deletado);
+
 public sealed record FuncaoUpsertDto(int IdFuncao, int IdCliente, int IdFilial, string? Nome, bool Inativo);
 public sealed record FuncaoDto(int IdFuncao, int IdCliente, int IdFilial, string? Nome, bool Inativo);
+public sealed record TipoUpsertDto(int IdTipo, int IdCliente, int IdFilial, string? Nome, string Contexto, bool Ativo);
+public sealed record TipoDto(int IdTipo, int IdCliente, int IdFilial, string? Nome, string Contexto, bool Ativo);
 
 public sealed record PerguntaUpsertDto(int IdPergunta, int IdFilial, string? Html, string? Descricao);
 public sealed record PerguntaDto(int IdPergunta, int IdFilial, string? Html, string? Descricao);
@@ -217,3 +263,35 @@ public sealed record FilialDashboardDto(
     decimal Negativo,
     decimal PercentualPositivo,
     decimal PercentualNegativo);
+
+public sealed record SorteioUpsertDto(
+    int Id,
+    int IdFilial,
+    int IdCliente,
+    string Titulo,
+    string? Descricao,
+    string? Imagem,
+    string LabelCampo,
+    string TipoCampo,
+    bool Ativo);
+
+public sealed record SorteioDto(
+    int Id,
+    int IdFilial,
+    int IdCliente,
+    string Titulo,
+    string? Descricao,
+    string? Imagem,
+    string LabelCampo,
+    string TipoCampo,
+    bool Ativo,
+    DateTime DataCriacao);
+
+public sealed record ParticipanteSorteioDto(
+    int Id,
+    int IdSorteio,
+    Guid IdPesquisa,
+    int IdFilial,
+    Guid IdResultado,
+    string NumeroContribuinte,
+    DateTime DataParticipacao);

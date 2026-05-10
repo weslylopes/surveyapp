@@ -113,15 +113,16 @@ export class HumorStepComponent implements ISurveyStep, OnInit {
   }
 
   protected confirmar(): void {
-    const idFuncionario = this.selecionado();
-    if (!idFuncionario) return;
+    const idPessoa = this.selecionado();
+    if (!idPessoa) return;
 
     const resposta: RespostaLocal = {
       idPesquisaOrdem: this.ordem.id,
       idPergunta: this.ordem.idPergunta,
-      valor: String(idFuncionario),
+      valor: String(idPessoa),
       nota: null,
-      idFuncionario
+      idPessoa,
+      idProduto: null
     };
     this.onResposta(resposta);
   }

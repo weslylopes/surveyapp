@@ -103,15 +103,15 @@ public class ManagementController(IManagementApplicationService service) : Contr
         }
     }
 
-    [HttpGet("funcionarios/{idFuncionario:int}")]
-    public async Task<ActionResult<FuncionarioDto>> ObterFuncionarioPorIdAsync(int idFuncionario, CancellationToken cancellationToken)
+    [HttpGet("pessoas/{idPessoa:int}")]
+    public async Task<ActionResult<PessoaDto>> ObterPessoaPorIdAsync(int idPessoa, CancellationToken cancellationToken)
     {
-        var item = await service.ObterFuncionarioPorIdAsync(idFuncionario, cancellationToken);
+        var item = await service.ObterPessoaPorIdAsync(idPessoa, cancellationToken);
         return item is null ? NotFound() : Ok(item);
     }
 
-    [HttpGet("filiais/{idFilial:int}/funcionarios")]
-    public async Task<ActionResult<List<FuncionarioDto>>> ListarFuncionariosAsync(
+    [HttpGet("filiais/{idFilial:int}/pessoas")]
+    public async Task<ActionResult<List<PessoaDto>>> ListarPessoasAsync(
         int idFilial,
         [FromQuery] string? nome,
         [FromQuery] bool apenasTurno,
@@ -119,26 +119,25 @@ public class ManagementController(IManagementApplicationService service) : Contr
     {
         if (!string.IsNullOrWhiteSpace(nome))
         {
-            return Ok(await service.BuscarFuncionariosPorNomeAsync(idFilial, nome, cancellationToken));
+            return Ok(await service.BuscarPessoasPorNomeAsync(idFilial, nome, cancellationToken));
         }
 
         if (apenasTurno)
         {
             var turno = await service.ListarFuncionariosFilialHoraAsync(idFilial, cancellationToken);
-            return Ok(turno.Select(MapFuncionarioDto).ToList());
+            return Ok(turno.Select(MapPessoaDto).ToList());
         }
 
-        var todos = await service.ListarFuncionariosFilialAsync(idFilial, cancellationToken);
-        return Ok(todos.Select(MapFuncionarioDto).ToList());
+        return Ok(await service.BuscarPessoasPorNomeAsync(idFilial, null, cancellationToken));
     }
 
-    [HttpPost("funcionarios")]
-    public async Task<ActionResult<int>> CriarFuncionarioAsync([FromBody] FuncionarioUpsertDto dto, CancellationToken cancellationToken)
+    [HttpPost("pessoas")]
+    public async Task<ActionResult<int>> CriarPessoaAsync([FromBody] PessoaUpsertDto dto, CancellationToken cancellationToken)
     {
         try
         {
-            var id = await service.UpsertFuncionarioAsync(dto with { IdFuncionario = 0 }, cancellationToken);
-            return CreatedAtAction(nameof(ObterFuncionarioPorIdAsync), new { idFuncionario = id }, id);
+            var id = await service.UpsertPessoaAsync(dto with { IdPessoa = 0 }, cancellationToken);
+            return CreatedAtAction(nameof(ObterPessoaPorIdAsync), new { idPessoa = id }, id);
         }
         catch (Exception ex)
         {
@@ -146,12 +145,12 @@ public class ManagementController(IManagementApplicationService service) : Contr
         }
     }
 
-    [HttpPut("funcionarios/{idFuncionario:int}")]
-    public async Task<ActionResult<int>> AtualizarFuncionarioAsync(int idFuncionario, [FromBody] FuncionarioUpsertDto dto, CancellationToken cancellationToken)
+    [HttpPut("pessoas/{idPessoa:int}")]
+    public async Task<ActionResult<int>> AtualizarPessoaAsync(int idPessoa, [FromBody] PessoaUpsertDto dto, CancellationToken cancellationToken)
     {
         try
         {
-            var id = await service.UpsertFuncionarioAsync(dto with { IdFuncionario = idFuncionario }, cancellationToken);
+            var id = await service.UpsertPessoaAsync(dto with { IdPessoa = idPessoa }, cancellationToken);
             return Ok(id);
         }
         catch (Exception ex)
@@ -160,12 +159,12 @@ public class ManagementController(IManagementApplicationService service) : Contr
         }
     }
 
-    [HttpDelete("funcionarios/{idFuncionario:int}")]
-    public async Task<ActionResult> InativarFuncionarioAsync(int idFuncionario, CancellationToken cancellationToken)
+    [HttpDelete("pessoas/{idPessoa:int}")]
+    public async Task<ActionResult> InativarPessoaAsync(int idPessoa, CancellationToken cancellationToken)
     {
         try
         {
-            await service.InativarFuncionarioAsync(idFuncionario, cancellationToken);
+            await service.InativarPessoaAsync(idPessoa, cancellationToken);
             return NoContent();
         }
         catch (Exception ex)
@@ -174,16 +173,20 @@ public class ManagementController(IManagementApplicationService service) : Contr
         }
     }
 
-    [HttpGet("filiais/{idFilial:int}/funcoes")]
-    public async Task<ActionResult<List<FuncaoDto>>> ListarFuncoesFilialAsync(int idFilial, [FromQuery] bool somenteAtivas = true, CancellationToken cancellationToken = default)
-        => Ok(await service.ListarFuncoesFilialAsync(idFilial, somenteAtivas, cancellationToken));
+    [HttpGet("filiais/{idFilial:int}/tipos")]
+    public async Task<ActionResult<List<TipoDto>>> ListarTiposFilialAsync(
+        int idFilial,
+        [FromQuery] string? contexto,
+        [FromQuery] bool somenteAtivas = true,
+        CancellationToken cancellationToken = default)
+        => Ok(await service.ListarTiposFilialAsync(idFilial, contexto, somenteAtivas, cancellationToken));
 
-    [HttpPost("funcoes")]
-    public async Task<ActionResult<int>> CriarFuncaoAsync([FromBody] FuncaoUpsertDto dto, CancellationToken cancellationToken)
+    [HttpPost("tipos")]
+    public async Task<ActionResult<int>> CriarTipoAsync([FromBody] TipoUpsertDto dto, CancellationToken cancellationToken)
     {
         try
         {
-            var id = await service.UpsertFuncaoAsync(dto with { IdFuncao = 0 }, cancellationToken);
+            var id = await service.UpsertTipoAsync(dto with { IdTipo = 0 }, cancellationToken);
             return Ok(id);
         }
         catch (Exception ex)
@@ -192,12 +195,12 @@ public class ManagementController(IManagementApplicationService service) : Contr
         }
     }
 
-    [HttpPut("funcoes/{idFuncao:int}")]
-    public async Task<ActionResult<int>> AtualizarFuncaoAsync(int idFuncao, [FromBody] FuncaoUpsertDto dto, CancellationToken cancellationToken)
+    [HttpPut("tipos/{idTipo:int}")]
+    public async Task<ActionResult<int>> AtualizarTipoAsync(int idTipo, [FromBody] TipoUpsertDto dto, CancellationToken cancellationToken)
     {
         try
         {
-            var id = await service.UpsertFuncaoAsync(dto with { IdFuncao = idFuncao }, cancellationToken);
+            var id = await service.UpsertTipoAsync(dto with { IdTipo = idTipo }, cancellationToken);
             return Ok(id);
         }
         catch (Exception ex)
@@ -206,12 +209,12 @@ public class ManagementController(IManagementApplicationService service) : Contr
         }
     }
 
-    [HttpDelete("funcoes/{idFuncao:int}")]
-    public async Task<ActionResult> InativarFuncaoAsync(int idFuncao, CancellationToken cancellationToken)
+    [HttpDelete("tipos/{idTipo:int}")]
+    public async Task<ActionResult> InativarTipoAsync(int idTipo, CancellationToken cancellationToken)
     {
         try
         {
-            await service.InativarFuncaoAsync(idFuncao, cancellationToken);
+            await service.InativarTipoAsync(idTipo, cancellationToken);
             return NoContent();
         }
         catch (Exception ex)
@@ -219,6 +222,67 @@ public class ManagementController(IManagementApplicationService service) : Contr
             return BadRequest(ex.Message);
         }
     }
+
+    [HttpGet("filiais/{idFilial:int}/sorteios")]
+    public async Task<ActionResult<List<SorteioDto>>> ListarSorteiosFilialAsync(int idFilial, CancellationToken cancellationToken)
+        => Ok(await service.ListarSorteiosAsync(idFilial, cancellationToken));
+
+    [HttpGet("sorteios/{idSorteio:int}")]
+    public async Task<ActionResult<SorteioDto>> ObterSorteioPorIdAsync(int idSorteio, CancellationToken cancellationToken)
+    {
+        var item = await service.ObterSorteioPorIdAsync(idSorteio, cancellationToken);
+        return item is null ? NotFound() : Ok(item);
+    }
+
+    [HttpPost("sorteios")]
+    public async Task<ActionResult<int>> CriarSorteioAsync([FromBody] SorteioUpsertDto dto, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var id = await service.UpsertSorteioAsync(dto with { Id = 0 }, cancellationToken);
+            return CreatedAtAction(nameof(ObterSorteioPorIdAsync), new { idSorteio = id }, id);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    [HttpPut("sorteios/{idSorteio:int}")]
+    public async Task<ActionResult<int>> AtualizarSorteioAsync(int idSorteio, [FromBody] SorteioUpsertDto dto, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var id = await service.UpsertSorteioAsync(dto with { Id = idSorteio }, cancellationToken);
+            return Ok(id);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    [HttpDelete("sorteios/{idSorteio:int}")]
+    public async Task<ActionResult> RemoverSorteioAsync(int idSorteio, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await service.RemoverSorteioAsync(idSorteio, cancellationToken);
+            return NoContent();
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    [HttpGet("filiais/{idFilial:int}/sorteios/participantes")]
+    public async Task<ActionResult<List<ParticipanteSorteioDto>>> ListarParticipantesSorteioFilialAsync(int idFilial, CancellationToken cancellationToken)
+        => Ok(await service.ListarParticipantesSorteioFilialAsync(idFilial, cancellationToken));
+
+    [HttpGet("clientes/{idCliente:int}/sorteios/participantes")]
+    public async Task<ActionResult<List<ParticipanteSorteioDto>>> ListarParticipantesSorteioClienteAsync(int idCliente, CancellationToken cancellationToken)
+        => Ok(await service.ListarParticipantesSorteioClienteAsync(idCliente, cancellationToken));
 
     [HttpGet("filiais/{idFilial:int}/perguntas")]
     public async Task<ActionResult<List<PerguntaDto>>> ListarPerguntasFilialAsync(int idFilial, CancellationToken cancellationToken)
@@ -340,9 +404,9 @@ public class ManagementController(IManagementApplicationService service) : Contr
         }
     }
 
-    private static FuncionarioDto MapFuncionarioDto(Funcionario x)
+    private static PessoaDto MapPessoaDto(Funcionario x)
         => new(
-            x.IdFuncionario,
+            x.Id,
             x.IdCliente,
             x.IdFilial,
             x.Nome,
@@ -356,7 +420,8 @@ public class ManagementController(IManagementApplicationService service) : Contr
             x.DataNascimento,
             x.Foto,
             x.Estado,
-            x.Funcao,
+            x.IdTipo,
+            x.Tipo?.Nome,
             x.HoraEntrada,
             x.HoraSaida,
             x.ImgText,

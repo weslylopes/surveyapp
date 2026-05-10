@@ -10,7 +10,7 @@ namespace Api.Controllers;
 [Route("api/[controller]")]
 public class AnalyticsController(IAnalyticsApplicationService service) : ControllerBase
 {
-    [HttpGet("filiais/{idFilial:int}/humor-funcionarios")]
+    [HttpGet("filiais/{idFilial:int}/humor-pessoas")]
     public async Task<ActionResult<List<FuncionarioHumorSummaryDto>>> ObterHumorPorFuncionarioAsync(
         int idFilial,
         [FromQuery] int ano,
@@ -26,7 +26,7 @@ public class AnalyticsController(IAnalyticsApplicationService service) : Control
         CancellationToken cancellationToken = default)
         => Ok(await service.ObterMediaMensalEstrelasAsync(idFilial, ano, tipoObjeto, cancellationToken));
 
-    [HttpGet("filiais/{idFilial:int}/funcionarios/{idFuncionario:int}/indicacao")]
+    [HttpGet("filiais/{idFilial:int}/pessoas/{idFuncionario:int}/indicacao")]
     public async Task<ActionResult<IndicacaoResumoDto?>> ObterIndicacaoPorFuncionarioAsync(
         int idFilial,
         int idFuncionario,
@@ -35,7 +35,7 @@ public class AnalyticsController(IAnalyticsApplicationService service) : Control
         CancellationToken cancellationToken = default)
         => Ok(await service.ObterIndicacaoPorFuncionarioAsync(idFilial, idFuncionario, dataInicial, dataFinal, cancellationToken));
 
-    [HttpGet("filiais/{idFilial:int}/funcionarios/{idFuncionario:int}/humor-periodo")]
+    [HttpGet("filiais/{idFilial:int}/pessoas/{idFuncionario:int}/humor-periodo")]
     public async Task<ActionResult<FuncionarioHumorPeriodoDto?>> ObterHumorPorFuncionarioPeriodoAsync(
         int idFilial,
         int idFuncionario,
@@ -44,7 +44,7 @@ public class AnalyticsController(IAnalyticsApplicationService service) : Control
         CancellationToken cancellationToken = default)
         => Ok(await service.ObterHumorPorFuncionarioPeriodoAsync(idFilial, idFuncionario, dataInicial, dataFinal, cancellationToken));
 
-    [HttpGet("filiais/{idFilial:int}/funcionarios/{idFuncionario:int}/estrela-periodo")]
+    [HttpGet("filiais/{idFilial:int}/pessoas/{idFuncionario:int}/estrela-periodo")]
     public async Task<ActionResult<ChartExDto>> ObterMediaEstrelaFuncionarioPeriodoAsync(
         int idFilial,
         int idFuncionario,
@@ -54,7 +54,7 @@ public class AnalyticsController(IAnalyticsApplicationService service) : Control
         CancellationToken cancellationToken = default)
         => Ok(await service.ObterMediaEstrelaFuncionarioPeriodoAsync(idFilial, idFuncionario, tipoObjeto, dataInicial, dataFinal, cancellationToken));
 
-    [HttpGet("filiais/{idFilial:int}/funcionarios/{idFuncionario:int}/indicacao-relacionados")]
+    [HttpGet("filiais/{idFilial:int}/pessoas/{idFuncionario:int}/indicacao-relacionados")]
     public async Task<ActionResult<List<IndicacaoRelacionadaDto>>> ObterIndicacaoRelacionadosPorFuncionarioAsync(
         int idFilial,
         int idFuncionario,

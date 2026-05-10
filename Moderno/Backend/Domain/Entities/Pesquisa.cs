@@ -49,11 +49,22 @@ public class Pesquisa
     [Required]
     public Guid QrCodeGuid { get; set; } = Guid.NewGuid();
 
+    [Column("criado_por")]
+    [MaxLength(10)]
+    [Required]
+    public string CriadoPor { get; set; } = "FILIAL";
+
     [Column("ativa")]
     public bool Ativa { get; set; } = true;
 
     [Column("data_criacao")]
     public DateTime DataCriacao { get; set; } = DateTime.UtcNow;
+
+    [Column("data_inicio")]
+    public DateTime? DataInicio { get; set; }
+
+    [Column("data_fim")]
+    public DateTime? DataFim { get; set; }
 
     // Navigation properties
     public Cliente? Cliente { get; set; }

@@ -39,9 +39,18 @@ public class RespostaPesquisa
     [Column("nota")]
     public int? Nota { get; set; }
 
-    /// <summary>Funcionário avaliado. Preenchido apenas para pesquisas do tipo Humor.</summary>
-    [Column("id_funcionario")]
-    public int? IdFuncionario { get; set; }
+    [Column("id_pessoa")]
+    public int? IdPessoa { get; set; }
+
+    [NotMapped]
+    public int? IdFuncionario
+    {
+        get => IdPessoa;
+        set => IdPessoa = value;
+    }
+
+    [Column("id_produto")]
+    public int? IdProduto { get; set; }
 
     [Column("data_resposta")]
     public DateTime DataResposta { get; set; } = DateTime.UtcNow;
@@ -50,5 +59,6 @@ public class RespostaPesquisa
     public ResultadoPesquisa? Resultado { get; set; }
     public Pergunta? Pergunta { get; set; }
     public PesquisaOrdem? PesquisaOrdem { get; set; }
-    public Funcionario? Funcionario { get; set; }
+    public Funcionario? Pessoa { get; set; }
+    public Produto? Produto { get; set; }
 }

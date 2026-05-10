@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+
+.tipos-page {
+  .hero-card {
+    border: 1px solid var(--app-border);
+    background: linear-gradient(120deg, #fff7ed 0%, #fffbeb 55%, #ffffff 100%);
+  }
+
+  .hero-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .field-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.875rem;
+    color: var(--app-muted);
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .clickable-row {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .clickable-row:hover {
+    background-color: #f8fafc;
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+  }
+}
+
+:host ::ng-deep .p-dialog .p-dialog-content {
+  padding-top: 0.75rem;
+}
+
+.fab-new {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 1040;
+  box-shadow: 0 16px 34px rgba(15, 118, 110, 0.35);
+}
+
+@media (max-width: 768px) {
+  .fab-new {
+    right: 1rem;
+    bottom: 1rem;
+  }
+}

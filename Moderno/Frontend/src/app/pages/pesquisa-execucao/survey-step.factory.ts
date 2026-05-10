@@ -1,5 +1,5 @@
 import { Type } from '@angular/core';
-import { PesquisaOrdemDto, RespostaLocal, TipoAvalia } from '../../core/pesquisa/pesquisa.models';
+import { PesquisaOrdemDto, RespostaLocal, CodigoTipoStep, TipoAvalia } from '../../core/pesquisa/pesquisa.models';
 
 /**
  * Contrato que todo componente de step de pesquisa deve implementar.
@@ -14,7 +14,14 @@ export interface ISurveyStep {
 }
 
 /**
- * Registro central de componentes por TipoAvalia.
- * Para adicionar um novo tipo: crie o componente e adicione uma entrada aqui.
+ * Registro central de componentes por CodigoTipoStep.
+ * Todos os 7 tipos definidos no seed do backend estão mapeados aqui.
  */
-export type SurveyStepRegistry = Record<TipoAvalia, Type<ISurveyStep>>;
+export type SurveyStepRegistry = Partial<Record<CodigoTipoStep, Type<ISurveyStep>>>;
+
+/**
+ * Registro legado por TipoAvalia — mantido para compatibilidade com steps
+ * criados antes da migração para CodigoTipoStep.
+ * @deprecated Usar SurveyStepRegistry com CodigoTipoStep.
+ */
+export type LegacyStepRegistry = Partial<Record<TipoAvalia, Type<ISurveyStep>>>;

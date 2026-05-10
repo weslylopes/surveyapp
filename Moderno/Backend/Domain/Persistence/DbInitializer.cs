@@ -6,6 +6,8 @@ public static class DbInitializer
 {
     public static void Initialize(AppDbContext context)
     {
+        SeedTipoSteps(context);
+
         if (context.Clientes.Any())
         {
             return;
@@ -32,14 +34,7 @@ public static class DbInitializer
 
         context.Clientes.Add(cliente);
         context.SaveChanges();
-
-        var produto = new Produto
-        {
-            Descricao = "arros"
-        };
-
-        context.Produtos.Add(produto);
-        context.SaveChanges();
+                
 
         var filial = new Filial
         {
@@ -72,13 +67,18 @@ public static class DbInitializer
             IdCliente = cliente.IdCliente,
             IdFilial = filial.IdFilial,
             Nome = "ATENDENTE",
-            Inativo = false
+            Contexto = "Pessoa",
+            Ativo = true
         };
+
+        context.Funcoes.Add(funcao);
+        context.SaveChanges();
 
         var funcionario = new Funcionario
         {
             IdCliente = cliente.IdCliente,
             IdFilial = filial.IdFilial,
+            IdTipo = funcao.Id,
             Nome = "JOAO",
             Sobrenome = "SILVA",
             Profissao = "ATENDENTE",
@@ -92,7 +92,6 @@ public static class DbInitializer
             DataNascimento = new DateTime(1990, 1, 1),
             Foto = string.Empty,
             Estado = "RO",
-            Funcao = "ATENDENTE",
             HoraEntrada = "08:00",
             HoraSaida = "18:00",
             Deletado = false,
@@ -103,11 +102,11 @@ public static class DbInitializer
         var pergunta = new Pergunta
         {
             IdFilial = filial.IdFilial,
+            IdTipoStep = 3,
             Html = string.Empty,
             Descricao = "Por qual de nossos funcionarios voce foi atendido?"
         };
 
-        context.Funcoes.Add(funcao);
         context.Funcionarios.Add(funcionario);
         context.Perguntas.Add(pergunta);
         context.SaveChanges();
@@ -118,7 +117,7 @@ public static class DbInitializer
             Sequencia = 2,
             IdFilial = filial.IdFilial,
             IdPergunta = pergunta.IdPergunta,
-            TipoAvalia = string.Empty,
+            TipoAvalia = "SimNao",
             Objeto = "Atendente"
         };
 
@@ -157,6 +156,28 @@ public static class DbInitializer
         context.Principais.Add(principal);
         context.Promocoes.Add(promocao);
 
+        context.SaveChanges();
+    }
+
+    private static void SeedTipoSteps(AppDbContext context)
+    {
+        if (context.TipoSteps.Any())
+        {
+            return;
+        }
+
+        var items = new[]
+        {
+            new TipoStep { Codigo = "SelecaoPessoa", Label = "Selecionar Pessoa", RequereAvaliacao = true, RequereConfig = false, Ordem = 1, Ativo = true, Icone = "pi pi-user" },
+            new TipoStep { Codigo = "SelecaoProduto", Label = "Selecionar Produto", RequereAvaliacao = true, RequereConfig = false, Ordem = 2, Ativo = true, Icone = "pi pi-box" },
+            new TipoStep { Codigo = "SimNao", Label = "Pergunta Sim/Nao", RequereAvaliacao = false, RequereConfig = true, Ordem = 3, Ativo = true, Icone = "pi pi-check-circle" },
+            new TipoStep { Codigo = "Humor", Label = "Avaliacao de Humor", RequereAvaliacao = false, RequereConfig = true, Ordem = 4, Ativo = true, Icone = "pi pi-face-smile" },
+            new TipoStep { Codigo = "Estrelas", Label = "Avaliacao por Estrelas", RequereAvaliacao = false, RequereConfig = true, Ordem = 5, Ativo = true, Icone = "pi pi-star" },
+            new TipoStep { Codigo = "Indicacao", Label = "Campo de Indicacao", RequereAvaliacao = false, RequereConfig = false, Ordem = 6, Ativo = true, Icone = "pi pi-comment" },
+            new TipoStep { Codigo = "Sorteio", Label = "Sorteio/Promocao", RequereAvaliacao = false, RequereConfig = true, Ordem = 7, Ativo = true, Icone = "pi pi-ticket" }
+        };
+
+        context.TipoSteps.AddRange(items);
         context.SaveChanges();
     }
 }

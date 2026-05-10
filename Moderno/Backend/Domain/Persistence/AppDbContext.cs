@@ -18,6 +18,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<Principal> Principais => Set<Principal>();
     public DbSet<Produto> Produtos => Set<Produto>();
     public DbSet<Promocao> Promocoes => Set<Promocao>();
+    public DbSet<TipoStep> TipoSteps => Set<TipoStep>();
+    public DbSet<Sorteio> Sorteios => Set<Sorteio>();
+    public DbSet<ParticipanteSorteio> ParticipantesSorteio => Set<ParticipanteSorteio>();
 
     // ── Entidades de Pesquisa (multi-tenant nativas) ───────────────────────────
     public DbSet<Pesquisa> Pesquisas => Set<Pesquisa>();
@@ -38,13 +41,52 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             foreignKey.DeleteBehavior = DeleteBehavior.NoAction;
         }
 
+        ConfigurarCadastros(modelBuilder);
+
         // ── Fluent API — entidades de pesquisa ────────────────────────────────
         ConfigurarPesquisa(modelBuilder);
         ConfigurarResultados(modelBuilder);
+        ConfigurarSorteio(modelBuilder);
 
         // ── Global Query Filters — Tenant Isolation ───────────────────────────
         // DEVELOPER: sem filtro. MATRIZ: filtra por IdCliente. FILIAL/AVALIACAO: filtra por IdFilial.
         AplicarFiltrosTenant(modelBuilder);
+    }
+
+    private static void ConfigurarCadastros(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Funcionario>(e =>
+        {
+            e.HasOne(f => f.Tipo)
+             .WithMany()
+             .HasForeignKey(f => f.IdTipo)
+             .IsRequired(false);
+        });
+
+        modelBuilder.Entity<Funcao>(e =>
+        {
+            e.HasIndex(f => new { f.IdFilial, f.Contexto });
+        });
+
+        modelBuilder.Entity<Produto>(e =>
+        {
+            e.HasOne(p => p.Tipo)
+             .WithMany()
+             .HasForeignKey(p => p.IdTipo)
+             .IsRequired(false);
+        });
+
+        modelBuilder.Entity<Pergunta>(e =>
+        {
+            e.HasOne(p => p.TipoStep)
+             .WithMany()
+             .HasForeignKey(p => p.IdTipoStep);
+        });
+
+        modelBuilder.Entity<TipoStep>(e =>
+        {
+            e.HasIndex(t => t.Codigo).IsUnique();
+        });
     }
 
     private static void ConfigurarPesquisa(ModelBuilder modelBuilder)
@@ -53,6 +95,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         {
             e.HasIndex(p => p.QrCodeGuid).IsUnique();
             e.HasIndex(p => new { p.IdCliente, p.IdFilial });
+            e.HasIndex(p => new { p.DataInicio, p.DataFim });
+            e.HasIndex(p => p.Ativa);
 
             e.HasOne(p => p.Cliente)
              .WithMany()
@@ -79,10 +123,20 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         modelBuilder.Entity<PesquisaOrdem>(e =>
         {
             e.HasIndex(o => new { o.IdPesquisa, o.Sequencia }).IsUnique();
+              e.HasIndex(o => o.IdTipoStep);
 
             e.HasOne(o => o.Pergunta)
              .WithMany()
              .HasForeignKey(o => o.IdPergunta);
+
+              e.HasOne(o => o.TipoStep)
+               .WithMany()
+               .HasForeignKey(o => o.IdTipoStep);
+
+              e.HasOne(o => o.Sorteio)
+               .WithMany()
+               .HasForeignKey(o => o.IdSorteio)
+               .IsRequired(false);
         });
 
         modelBuilder.Entity<ConfiguracaoPesquisaFilial>(e =>
@@ -133,10 +187,48 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
              .WithMany()
              .HasForeignKey(r => r.IdPesquisaOrdem);
 
-            e.HasOne(r => r.Funcionario)
+            e.HasOne(r => r.Pessoa)
              .WithMany()
-             .HasForeignKey(r => r.IdFuncionario)
+             .HasForeignKey(r => r.IdPessoa)
              .IsRequired(false);
+
+            e.HasOne(r => r.Produto)
+             .WithMany()
+             .HasForeignKey(r => r.IdProduto)
+             .IsRequired(false);
+        });
+    }
+
+    private static void ConfigurarSorteio(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Sorteio>(e =>
+        {
+            e.HasOne(s => s.Cliente)
+             .WithMany()
+             .HasForeignKey(s => s.IdCliente);
+
+            e.HasOne(s => s.Filial)
+             .WithMany()
+             .HasForeignKey(s => s.IdFilial);
+        });
+
+        modelBuilder.Entity<ParticipanteSorteio>(e =>
+        {
+            e.HasOne(p => p.Sorteio)
+             .WithMany()
+             .HasForeignKey(p => p.IdSorteio);
+
+            e.HasOne(p => p.Pesquisa)
+             .WithMany()
+             .HasForeignKey(p => p.IdPesquisa);
+
+            e.HasOne(p => p.Filial)
+             .WithMany()
+             .HasForeignKey(p => p.IdFilial);
+
+            e.HasOne(p => p.Resultado)
+             .WithMany()
+             .HasForeignKey(p => p.IdResultado);
         });
     }
 
@@ -158,6 +250,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
 
             modelBuilder.Entity<Funcao>()
                 .HasQueryFilter(f => f.IdFilial == filialId);
+
+            modelBuilder.Entity<Produto>()
+                .HasQueryFilter(p => p.IdFilial == filialId && !p.Deletado);
+
+            modelBuilder.Entity<Sorteio>()
+                .HasQueryFilter(s => s.IdFilial == filialId);
+
+            modelBuilder.Entity<ParticipanteSorteio>()
+                .HasQueryFilter(s => s.IdFilial == filialId);
 
             modelBuilder.Entity<Pergunta>()
                 .HasQueryFilter(p => p.IdFilial == filialId);
@@ -187,6 +288,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
 
             modelBuilder.Entity<Funcao>()
                 .HasQueryFilter(f => f.IdCliente == clienteId);
+
+            modelBuilder.Entity<Produto>()
+                .HasQueryFilter(p => p.IdCliente == clienteId && !p.Deletado);
+
+            modelBuilder.Entity<Sorteio>()
+                .HasQueryFilter(s => s.IdCliente == clienteId);
 
             modelBuilder.Entity<Pesquisa>()
                 .HasQueryFilter(p => p.IdCliente == clienteId);

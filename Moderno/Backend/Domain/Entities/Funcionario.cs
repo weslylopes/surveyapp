@@ -7,10 +7,17 @@ namespace Moderno.Backend.Domain.Entities;
 public class Funcionario
 {
     [Key]
-    [Column("idfuncionario")]
-    public int IdFuncionario { get; set; }
+    [Column("id")]
+    public int Id { get; set; }
 
-    [Column("idcliente")]
+    [NotMapped]
+    public int IdFuncionario
+    {
+        get => Id;
+        set => Id = value;
+    }
+
+    [Column("id_cliente")]
     public int IdCliente { get; set; }
 
     [ForeignKey(nameof(IdCliente))]
@@ -63,19 +70,28 @@ public class Funcionario
     [MaxLength(2)]
     public string? Estado { get; set; }
 
-    [Column("idfilial")]
+    [Column("id_filial")]
     public int IdFilial { get; set; }
 
     [ForeignKey(nameof(IdFilial))]
     public Filial? Filial { get; set; }
 
+    [Column("id_tipo")]
+    public int? IdTipo { get; set; }
+
+    [ForeignKey(nameof(IdTipo))]
+    public Funcao? Tipo { get; set; }
+
     [Column("sobrenome")]
     [MaxLength(255)]
     public string? Sobrenome { get; set; }
 
-    [Column("funcao")]
-    [MaxLength(100)]
-    public string? Funcao { get; set; }
+    [NotMapped]
+    public string? Funcao
+    {
+        get => Tipo?.Nome;
+        set { }
+    }
 
     [Column("horaentrada")]
     [MaxLength(10)]

@@ -10,8 +10,11 @@ public record PesquisaDto(
     string? Descricao,
     string TipoPesquisa,
     Guid QrCodeGuid,
+    string CriadoPor,
     bool Ativa,
     DateTime DataCriacao,
+    DateTime? DataInicio,
+    DateTime? DataFim,
     IReadOnlyList<PesquisaOrdemDto> Ordens
 );
 
@@ -21,7 +24,10 @@ public record PesquisaOrdemDto(
     string HtmlPergunta,
     string DescricaoPergunta,
     int Sequencia,
-    string TipoAvalia,
+    int IdTipoStep,
+    string CodigoTipoStep,
+    bool RequereAvaliacao,
+    int? IdSorteio,
     string? Objeto
 );
 
@@ -29,13 +35,16 @@ public record CriarPesquisaDto(
     string Nome,
     string? Descricao,
     string TipoPesquisa,
+    DateTime? DataInicio,
+    DateTime? DataFim,
     IReadOnlyList<CriarPesquisaOrdemDto> Ordens
 );
 
 public record CriarPesquisaOrdemDto(
     int IdPergunta,
     int Sequencia,
-    string TipoAvalia,
+    int IdTipoStep,
+    int? IdSorteio,
     string? Objeto
 );
 
@@ -91,7 +100,9 @@ public record ResponderPerguntaDto(
     int IdPergunta,
     string? Valor,
     int? Nota,
-    int? IdFuncionario
+    int? IdPessoa,
+    int? IdProduto,
+    string? NumeroContribuinte
 );
 
 public record FinalizarPesquisaDto(
@@ -106,3 +117,19 @@ public record PesquisaConcluidaDto(
     DateTime DataFim,
     string Mensagem
 );
+
+// ── Wizard de criação ─────────────────────────────────────────────────────
+
+public record WizardContextoDto(
+    IReadOnlyList<WizardPerguntaDto> Perguntas,
+    IReadOnlyList<WizardPessoaDto> Pessoas,
+    IReadOnlyList<WizardProdutoDto> Produtos,
+    IReadOnlyList<WizardSorteioDto> Sorteios,
+    IReadOnlyList<WizardTipoStepDto> TipoSteps
+);
+
+public record WizardPerguntaDto(int Id, string? HtmlPergunta, string? Descricao, int IdTipoStep, string CodigoTipoStep);
+public record WizardPessoaDto(int Id, string? Nome, string? Sobrenome, int? IdTipo, string? NomeTipo);
+public record WizardProdutoDto(int Id, string? Nome, string? Descricao, int? IdTipo, string? NomeTipo);
+public record WizardSorteioDto(int Id, string Titulo, string? Descricao, string LabelCampo, string TipoCampo, bool Ativo);
+public record WizardTipoStepDto(int Id, string Codigo, string Label, string? Descricao, string? Icone, bool RequereAvaliacao, bool RequereConfig, bool Ativo, int Ordem);

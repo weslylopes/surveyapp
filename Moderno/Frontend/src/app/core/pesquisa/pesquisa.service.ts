@@ -13,7 +13,8 @@ import {
   PesquisaConcluidaDto,
   PesquisaDto,
   ResponderPerguntaDto,
-  SalvarConfiguracaoFilialDto
+  SalvarConfiguracaoFilialDto,
+  WizardContextoDto
 } from './pesquisa.models';
 
 @Injectable({ providedIn: 'root' })
@@ -47,6 +48,11 @@ export class PesquisaService {
 
   salvarConfiguracaoFilial(dto: SalvarConfiguracaoFilialDto): Observable<ConfiguracaoPesquisaFilialDto> {
     return this.http.post<ConfiguracaoPesquisaFilialDto>(`${this.base}/configuracao-filial`, dto);
+  }
+
+  /** Retorna o contexto completo necessário para o wizard de criação de pesquisa */
+  obterContextoWizard(): Observable<WizardContextoDto> {
+    return this.http.get<WizardContextoDto>(`${this.base}/wizard/contexto`);
   }
 
   // ── Workflow de execução (AVALIACAO via QR Code) ───────────────────────

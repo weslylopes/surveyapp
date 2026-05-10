@@ -38,18 +38,52 @@ export const routes: Routes = [
       {
         path: 'cadastros',
         pathMatch: 'full',
-        redirectTo: 'cadastros/funcionarios'
+        redirectTo: 'cadastros/pessoas'
+      },
+      {
+        path: 'cadastros/pessoas',
+        canActivate: [filialGuard],
+        loadComponent: () =>
+          import('./pages/pessoas/pessoas.page').then((m) => m.PessoasPage)
+      },
+      {
+        path: 'cadastros/produtos',
+        canActivate: [filialGuard],
+        loadComponent: () =>
+          import('./pages/produtos/produtos.page').then((m) => m.ProdutosPage)
+      },
+      {
+        path: 'cadastros/tipos',
+        canActivate: [filialGuard],
+        loadComponent: () => import('./pages/tipos/tipos.page').then((m) => m.TiposPage)
+      },
+      {
+        path: 'sorteios',
+        canActivate: [filialGuard],
+        loadComponent: () => import('./pages/sorteios/sorteios.page').then((m) => m.SorteiosPage)
+      },
+      {
+        path: 'sorteios/participantes',
+        canActivate: [filialGuard],
+        loadComponent: () =>
+          import('./pages/sorteios-participantes/sorteios-participantes.page').then(
+            (m) => m.SorteiosParticipantesPage
+          )
       },
       {
         path: 'cadastros/funcionarios',
-        canActivate: [filialGuard],
-        loadComponent: () =>
-          import('./pages/funcionarios/funcionarios.page').then((m) => m.FuncionariosPage)
+        pathMatch: 'full',
+        redirectTo: 'cadastros/pessoas'
       },
       {
         path: 'cadastros/funcoes',
-        canActivate: [filialGuard],
-        loadComponent: () => import('./pages/funcoes/funcoes.page').then((m) => m.FuncoesPage)
+        pathMatch: 'full',
+        redirectTo: 'cadastros/tipos'
+      },
+      {
+        path: 'cadastros/produto',
+        pathMatch: 'full',
+        redirectTo: 'cadastros/produtos'
       },
       {
         path: 'cadastros/perguntas',
@@ -68,6 +102,14 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/ordens/ordens.page').then((m) => m.OrdensPage)
       },
       // ── Gestão de Pesquisas (novo módulo) ────────────────────────────────
+      {
+        path: 'pesquisas/nova',
+        canActivate: [filialGuard],
+        loadComponent: () =>
+          import('./pages/pesquisas/pesquisa-wizard/pesquisa-wizard.component').then(
+            (m) => m.PesquisaWizardComponent
+          )
+      },
       {
         path: 'pesquisas',
         canActivate: [filialGuard],

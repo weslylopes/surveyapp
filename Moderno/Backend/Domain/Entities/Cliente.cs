@@ -7,8 +7,15 @@ namespace Moderno.Backend.Domain.Entities;
 public class Cliente
 {
     [Key]
-    [Column("idcliente")]
-    public int IdCliente { get; set; }
+    [Column("id")]
+    public int Id { get; set; }
+
+    [NotMapped]
+    public int IdCliente
+    {
+        get => Id;
+        set => Id = value;
+    }
 
     [Column("razaosocial")]
     [MaxLength(255)]

@@ -21,6 +21,8 @@ public interface IPesquisaApplicationService
 
     Task<PesquisaDto> CriarPesquisaAsync(CriarPesquisaDto dto, CancellationToken ct = default);
 
+    Task<WizardContextoDto> ObterContextoWizardAsync(CancellationToken ct = default);
+
     Task<PesquisaDto> AtualizarOrdensPesquisaAsync(Guid id, IReadOnlyList<CriarPesquisaOrdemDto> ordens, CancellationToken ct = default);
 
     Task<bool> DesativarPesquisaAsync(Guid id, CancellationToken ct = default);

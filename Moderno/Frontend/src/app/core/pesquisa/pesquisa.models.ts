@@ -1,17 +1,32 @@
 // ── DTOs espelhados do backend (PesquisaDtos.cs) ──────────────────────────
 
+/** Códigos de tipo de step conforme TipoStep seedado no backend */
+export type CodigoTipoStep =
+  | 'SelecaoPessoa'
+  | 'SelecaoProduto'
+  | 'SimNao'
+  | 'Humor'
+  | 'Estrelas'
+  | 'Indicacao'
+  | 'Sorteio';
+
+/** @deprecated Manter apenas para compatibilidade com steps legados ainda não migrados */
+export type TipoAvalia = 'SimNao' | 'Humor' | 'Estrelas' | 'Estrela';
+
 export interface PesquisaOrdemDto {
   id: number;
   idPergunta: number;
   htmlPergunta: string;
   descricaoPergunta: string;
   sequencia: number;
-  /** 'SimNao' | 'Humor' | 'Estrelas' — usado pelo Factory Pattern */
-  tipoAvalia: TipoAvalia;
+  /** Código semântico do tipo de step — usado pelo Factory Pattern */
+  codigoTipoStep: CodigoTipoStep;
+  idTipoStep: number;
+  /** @deprecated Usar codigoTipoStep */
+  tipoAvalia?: TipoAvalia;
   objeto: string | null;
+  requereAvaliacao: boolean;
 }
-
-export type TipoAvalia = 'SimNao' | 'Humor' | 'Estrelas' | 'Estrela';
 
 export interface PesquisaDto {
   id: string;
@@ -23,13 +38,17 @@ export interface PesquisaDto {
   qrCodeGuid: string;
   ativa: boolean;
   dataCriacao: string;
+  /** Perfil que criou a pesquisa: 'MATRIZ' | 'FILIAL' */
+  criadoPor: string | null;
+  dataInicio: string | null;
+  dataFim: string | null;
   ordens: PesquisaOrdemDto[];
 }
 
 export interface CriarPesquisaOrdemDto {
   idPergunta: number;
   sequencia: number;
-  tipoAvalia: TipoAvalia;
+  idTipoStep: number;
   objeto: string | null;
 }
 
@@ -37,7 +56,88 @@ export interface CriarPesquisaDto {
   nome: string;
   descricao: string | null;
   tipoPesquisa: string;
+  dataInicio: string | null;
+  dataFim: string | null;
   ordens: CriarPesquisaOrdemDto[];
+}
+
+export interface WizardTipoStepDto {
+  id: number;
+  codigo: CodigoTipoStep;
+  label: string;
+  descricao: string | null;
+  icone: string | null;
+  requereAvaliacao: boolean;
+  requereConfig: boolean;
+  ativo: boolean;
+  ordem: number;
+}
+
+/** @deprecated Usar WizardTipoStepDto */
+export type TipoStepDto = WizardTipoStepDto;
+
+// ── Contexto do Wizard ─────────────────────────────────────────────────────
+
+export interface WizardPerguntaDto {
+  id: number;
+  htmlPergunta: string | null;
+  descricao: string | null;
+  idTipoStep: number;
+  codigoTipoStep: CodigoTipoStep;
+}
+
+export interface WizardPessoaDto {
+  id: number;
+  nome: string | null;
+  sobrenome: string | null;
+  idTipo: number | null;
+  nomeTipo: string | null;
+}
+
+export interface WizardProdutoDto {
+  id: number;
+  nome: string | null;
+  descricao: string | null;
+  idTipo: number | null;
+  nomeTipo: string | null;
+}
+
+export interface WizardSorteioDto {
+  id: number;
+  titulo: string;
+  descricao: string | null;
+  labelCampo: string;
+  tipoCampo: string;
+  ativo: boolean;
+}
+
+export interface WizardTipoStepDto {
+  id: number;
+  codigo: CodigoTipoStep;
+  label: string;
+  descricao: string | null;
+  icone: string | null;
+  requereAvaliacao: boolean;
+  requereConfig: boolean;
+  ativo: boolean;
+  ordem: number;
+}
+
+export interface WizardContextoDto {
+  perguntas: WizardPerguntaDto[];
+  pessoas: WizardPessoaDto[];
+  produtos: WizardProdutoDto[];
+  sorteios: WizardSorteioDto[];
+  tipoSteps: WizardTipoStepDto[];
+}
+
+/** @deprecated Usar WizardPerguntaDto */
+export interface PerguntaResumoDto {
+  id: number;
+  htmlPergunta: string;
+  descricaoPergunta: string;
+  idTipoStep: number;
+  codigoTipoStep: CodigoTipoStep;
 }
 
 // ── Configuração por Filial ────────────────────────────────────────────────
@@ -92,12 +192,19 @@ export interface ResponderPerguntaDto {
   idPergunta: number;
   valor: string | null;
   nota: number | null;
-  idFuncionario: number | null;
+  /** Pessoa avaliada neste step (ex: SelecaoPessoa) */
+  idPessoa: number | null;
+  /** Produto avaliado neste step (ex: SelecaoProduto) */
+  idProduto: number | null;
+  /** @deprecated Usar idPessoa */
+  idFuncionario?: number | null;
 }
 
 export interface FinalizarPesquisaDto {
   idResultado: string;
   indicacao: string | null;
+  /** Número para participação em sorteio (CPF, etc.) */
+  numeroContribuinte: string | null;
   /** Respostas em bulk — preenchido quando salvamentoIncremental = false */
   respostas: ResponderPerguntaDto[] | null;
 }
@@ -115,5 +222,6 @@ export interface RespostaLocal {
   idPergunta: number;
   valor: string | null;
   nota: number | null;
-  idFuncionario: number | null;
+  idPessoa: number | null;
+  idProduto: number | null;
 }

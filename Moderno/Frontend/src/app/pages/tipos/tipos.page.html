@@ -1,0 +1,77 @@
+<section class="grid tipos-page">
+  <div class="col-12">
+    <p-card styleClass="hero-card">
+      <div class="hero-content">
+        <div>
+          <h2 class="m-0">Cadastro de tipos</h2>
+          <p class="m-0 mt-2">Gerencie os tipos utilizados por pessoas e produtos.</p>
+        </div>
+        <button pButton type="button" icon="pi pi-refresh" label="Atualizar" class="p-button-outlined" (click)="carregarTipos()"></button>
+      </div>
+    </p-card>
+  </div>
+
+  <div class="col-12">
+    @if (mensagemErro()) {
+      <p-message severity="error" [text]="mensagemErro() ?? ''"></p-message>
+    }
+    @if (mensagemSucesso()) {
+      <p-message severity="success" [text]="mensagemSucesso() ?? ''"></p-message>
+    }
+  </div>
+
+  <div class="col-12">
+    <p-card header="Lista de tipos" subheader="Clique em uma linha para editar">
+      <p-table [value]="tipos()" [loading]="loading()" dataKey="idTipo" [rows]="10" [paginator]="true" responsiveLayout="scroll">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Tipo</th>
+            <th>Contexto</th>
+            <th>Status</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr class="clickable-row" (click)="selecionar(item)">
+            <td>{{ item.nome }}</td>
+            <td>{{ item.contexto }}</td>
+            <td><p-tag [severity]="severity(item)" [value]="item.ativo ? 'ATIVO' : 'INATIVO'"></p-tag></td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+  </div>
+</section>
+
+<p-dialog [header]="tituloModal()" [modal]="true" [draggable]="false" [resizable]="false" [style]="{ width: 'min(36rem, 94vw)' }" [visible]="modalVisivel()" (visibleChange)="modalVisivel.set($event)">
+  <div class="grid form-grid">
+    <div class="col-12">
+      <label for="nomeTipo" class="field-label">Nome do tipo</label>
+      <input id="nomeTipo" pInputText class="w-full" [ngModel]="form().nome" (ngModelChange)="atualizarNome($event)" />
+    </div>
+
+    <div class="col-12 md:col-8">
+      <label for="contextoTipo" class="field-label">Contexto</label>
+      <p-dropdown id="contextoTipo" [options]="contextoOptions" optionLabel="label" optionValue="value" styleClass="w-full" [ngModel]="form().contexto" (ngModelChange)="atualizarContexto($event)"></p-dropdown>
+    </div>
+
+    <div class="col-12 md:col-4">
+      <label class="field-label">Ativo</label>
+      <div class="switch-row">
+        <input id="ativoTipo" type="checkbox" [ngModel]="form().ativo" (ngModelChange)="atualizarAtivo($event)" />
+        <label for="ativoTipo">{{ form().ativo ? 'Sim' : 'Nao' }}</label>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="actions">
+      @if (form().idTipo) {
+        <button pButton type="button" icon="pi pi-trash" label="Inativar" class="p-button-danger p-button-outlined" (click)="inativarEmEdicao()"></button>
+      }
+      <button pButton type="button" icon="pi pi-times" label="Cancelar" class="p-button-secondary" (click)="fecharModal()"></button>
+      <button pButton type="button" icon="pi pi-save" label="Salvar" [loading]="salvando()" (click)="salvar()"></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<button pButton type="button" icon="pi pi-plus" class="fab-new p-button-rounded p-button-lg" (click)="abrirNovoModal()" aria-label="Novo tipo"></button>

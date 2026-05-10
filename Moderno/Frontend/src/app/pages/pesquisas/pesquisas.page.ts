@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
@@ -65,6 +66,7 @@ interface ConfigForm {
 export class PesquisasPage {
   private readonly pesquisaService = inject(PesquisaService);
   private readonly perguntasService = inject(PerguntasService);
+  private readonly router = inject(Router);
   protected readonly authService = inject(AuthService);
 
   protected readonly loading = signal(false);
@@ -132,14 +134,7 @@ export class PesquisasPage {
   }
 
   protected abrirNovo(): void {
-    if (!this.podeCriarPesquisa()) {
-      this.mensagemErro.set('Apenas Empresa/Admin pode criar pesquisas padrao.');
-      return;
-    }
-
-    this.form.set({ nome: '', descricao: '', ordens: [] });
-    this.mensagemErro.set(null);
-    this.modalVisivel.set(true);
+    this.router.navigate(['/pesquisas/nova']);
   }
 
   protected fecharModal(): void {
@@ -235,11 +230,12 @@ export class PesquisasPage {
       nome: f.nome.trim(),
       descricao: f.descricao.trim(),
       tipoPesquisa: this.resolverTipoPesquisa(f.ordens),
+      dataInicio: null,
+      dataFim: null,
       ordens: f.ordens.map<CriarPesquisaOrdemDto>((o) => ({
         idPergunta: o.idPergunta!,
         sequencia: o.sequencia,
-        // Tipo por pergunta e opcional na UI. Sem escolha, usa fallback tecnico.
-        tipoAvalia: o.tipoAvalia ?? 'SimNao',
+        idTipoStep: this.tipoAvaliaPara(o.tipoAvalia),
         objeto: o.objeto
       }))
     };
@@ -344,6 +340,17 @@ export class PesquisasPage {
 
     const p = this.perguntas().find((q) => q.idPergunta === idPergunta);
     return p?.descricao ?? String(idPergunta);
+  }
+
+  /** Mapa de fallback: converte TipoAvalia legado para IdTipoStep seedado no backend */
+  private tipoAvaliaPara(tipoAvalia: TipoAvalia | null): number {
+    const mapa: Record<string, number> = {
+      SimNao: 3,
+      Humor: 4,
+      Estrela: 5,
+      Estrelas: 5
+    };
+    return mapa[tipoAvalia ?? 'SimNao'] ?? 3;
   }
 
   private resolverTipoPesquisa(ordens: OrdemForm[]): string {

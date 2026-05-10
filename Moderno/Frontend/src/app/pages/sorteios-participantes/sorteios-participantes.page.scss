@@ -1,0 +1,31 @@
+:host {
+  display: block;
+}
+
+.participantes-page {
+  .hero-card {
+    border: 1px solid var(--app-border);
+    background: linear-gradient(120deg, #eef2ff 0%, #f8fafc 55%, #ffffff 100%);
+  }
+
+  .hero-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .field-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.875rem;
+    color: var(--app-muted);
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+}

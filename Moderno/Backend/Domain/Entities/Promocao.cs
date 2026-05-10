@@ -17,13 +17,13 @@ public class Promocao
     [Column("data")]
     public DateTime Data { get; set; }
 
-    [Column("idfilial")]
+    [Column("id_filial")]
     public int IdFilial { get; set; }
 
     [ForeignKey(nameof(IdFilial))]
     public Filial? Filial { get; set; }
 
-    [Column("idcliente")]
+    [Column("id_cliente")]
     public int IdCliente { get; set; }
 
     [ForeignKey(nameof(IdCliente))]

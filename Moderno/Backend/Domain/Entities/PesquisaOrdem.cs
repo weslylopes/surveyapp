@@ -22,16 +22,24 @@ public class PesquisaOrdem
     [Required]
     public int IdPergunta { get; set; }
 
+    [Column("id_tipo_step")]
+    [Required]
+    public int IdTipoStep { get; set; }
+
+    [Column("id_sorteio")]
+    public int? IdSorteio { get; set; }
+
     /// <summary>Posição na sequência de exibição (1-based).</summary>
     [Column("sequencia")]
     [Required]
     public int Sequencia { get; set; }
 
-    /// <summary>Humor | Estrela | SimNao — Factory Pattern no frontend consumirá este campo.</summary>
-    [Column("tipo_avalia")]
-    [MaxLength(50)]
-    [Required]
-    public string TipoAvalia { get; set; } = string.Empty;
+    [NotMapped]
+    public string TipoAvalia
+    {
+        get => TipoStep?.Codigo ?? string.Empty;
+        set { }
+    }
 
     /// <summary>Contexto opcional: ex. IdFuncionario para pesquisa de Humor.</summary>
     [Column("objeto")]
@@ -41,4 +49,6 @@ public class PesquisaOrdem
     // Navigation properties
     public Pesquisa? Pesquisa { get; set; }
     public Pergunta? Pergunta { get; set; }
+    public TipoStep? TipoStep { get; set; }
+    public Sorteio? Sorteio { get; set; }
 }

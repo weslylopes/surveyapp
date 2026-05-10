@@ -15,7 +15,7 @@ public class SurveyController(ISurveyApplicationService service) : ControllerBas
     public async Task<ActionResult<List<Ordem>>> ObterOrdensFilialAsync(int idFilial, CancellationToken cancellationToken)
         => Ok(await service.ObterOrdensFilialAsync(idFilial, cancellationToken));
 
-    [HttpGet("filiais/{idFilial:int}/funcionarios/selecao")]
+    [HttpGet("filiais/{idFilial:int}/pessoas/selecao")]
     public async Task<ActionResult<FuncionarioSelectionResultDto>> ObterFuncionariosParaSelecaoAsync(
         int idFilial,
         [FromQuery] string objetoOrdem,

@@ -1,0 +1,92 @@
+<section class="grid participantes-page">
+  <div class="col-12">
+    <p-card styleClass="hero-card">
+      <div class="hero-content">
+        <div>
+          <h2 class="m-0">Participantes dos Sorteios</h2>
+          <p class="m-0 mt-2">
+            Registro de participantes gerado automaticamente ao finalizar pesquisas com step de sorteio.
+            @if (isMATRIZ()) { <strong>Visão consolidada de todas as filiais.</strong> }
+          </p>
+        </div>
+        <div class="actions">
+          <button pButton type="button" icon="pi pi-arrow-left" label="Sorteios" class="p-button-outlined"
+            routerLink="/sorteios"></button>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <!-- Filtros -->
+  <div class="col-12">
+    <p-card header="Filtros">
+      <div class="grid">
+        <div class="col-12 md:col-4">
+          <label class="field-label">Sorteio</label>
+          <p-dropdown [options]="sorteioOptions()" optionLabel="label" optionValue="value"
+            styleClass="w-full" [ngModel]="filtroIdSorteio()" (ngModelChange)="filtroIdSorteio.set($event)">
+          </p-dropdown>
+        </div>
+
+        <div class="col-12 md:col-3">
+          <label class="field-label">Data início</label>
+          <p-datepicker styleClass="w-full" [showIcon]="true" dateFormat="dd/mm/yy"
+            [ngModel]="filtroDataInicio()" (ngModelChange)="filtroDataInicio.set($event)">
+          </p-datepicker>
+        </div>
+
+        <div class="col-12 md:col-3">
+          <label class="field-label">Data fim</label>
+          <p-datepicker styleClass="w-full" [showIcon]="true" dateFormat="dd/mm/yy"
+            [ngModel]="filtroDataFim()" (ngModelChange)="filtroDataFim.set($event)">
+          </p-datepicker>
+        </div>
+
+        <div class="col-12 md:col-2 flex align-items-end gap-2">
+          <button pButton type="button" icon="pi pi-search" label="Buscar" (click)="pesquisar()"></button>
+          <button pButton type="button" icon="pi pi-times" class="p-button-outlined" (click)="limparFiltros()"></button>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <div class="col-12">
+    @if (mensagemErro()) {
+      <p-message severity="error" [text]="mensagemErro() ?? ''"></p-message>
+    }
+  </div>
+
+  <div class="col-12">
+    <p-card [header]="'Participantes (' + participantes().length + ')'">
+      <p-table [value]="participantes()" [loading]="loading()" dataKey="idParticipante"
+        responsiveLayout="scroll" [rows]="15" [paginator]="true"
+        [globalFilterFields]="['numeroContribuinte', 'nomeFilial', 'nomePesquisa', 'tituloSorteio']">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Número contribuinte</th>
+            <th>Sorteio</th>
+            <th>Pesquisa</th>
+            @if (isMATRIZ()) { <th>Filial</th> }
+            <th>Data participação</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr>
+            <td><strong>{{ item.numeroContribuinte || '-' }}</strong></td>
+            <td>{{ item.tituloSorteio || '-' }}</td>
+            <td>{{ item.nomePesquisa || '-' }}</td>
+            @if (isMATRIZ()) { <td>{{ item.nomeFilial || '-' }}</td> }
+            <td>{{ item.dataParticipacao | date:'dd/MM/yyyy HH:mm' }}</td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td [attr.colspan]="isMATRIZ() ? 5 : 4" class="text-center p-4">
+              Nenhum participante encontrado para os filtros selecionados.
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+  </div>
+</section>

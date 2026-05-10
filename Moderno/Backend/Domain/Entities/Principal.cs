@@ -10,13 +10,13 @@ public class Principal
     [Column("idprincipal")]
     public int IdPrincipal { get; set; }
 
-    [Column("idcliente")]
+    [Column("id_cliente")]
     public int IdCliente { get; set; }
 
     [ForeignKey(nameof(IdCliente))]
     public Cliente? Cliente { get; set; }
 
-    [Column("idfilial")]
+    [Column("id_filial")]
     public int IdFilial { get; set; }
 
     [ForeignKey(nameof(IdFilial))]

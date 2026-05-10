@@ -61,7 +61,8 @@ export class SimNaoStepComponent implements ISurveyStep {
       idPergunta: this.ordem.idPergunta,
       valor,
       nota: valor === 'Positivo' ? 1 : 0,
-      idFuncionario: null
+      idPessoa: null,
+      idProduto: null
     };
     this.onResposta(resposta);
     this.respondidoEvent.emit(resposta);

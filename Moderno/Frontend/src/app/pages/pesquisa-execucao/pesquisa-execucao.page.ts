@@ -22,22 +22,29 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { PesquisaService } from '../../core/pesquisa/pesquisa.service';
 import { AuthService } from '../../core/auth/auth.service';
 import {
+  CodigoTipoStep,
   ContratoPesquisaDto,
   PesquisaOrdemDto,
-  RespostaLocal,
-  TipoAvalia
+  RespostaLocal
 } from '../../core/pesquisa/pesquisa.models';
 import { ISurveyStep, SurveyStepRegistry } from './survey-step.factory';
 import { SimNaoStepComponent } from './steps/sim-nao-step/sim-nao-step.component';
 import { HumorStepComponent } from './steps/humor-step/humor-step.component';
 import { EstrelasStepComponent } from './steps/estrelas-step/estrelas-step.component';
+import { SelecaoPessoaStepComponent } from './steps/selecao-pessoa-step/selecao-pessoa-step.component';
+import { SelecaoProdutoStepComponent } from './steps/selecao-produto-step/selecao-produto-step.component';
+import { IndicacaoStepComponent } from './steps/indicacao-step/indicacao-step.component';
+import { SorteioStepComponent } from './steps/sorteio-step/sorteio-step.component';
 
-/** Registro central — adicione novos tipos aqui sem alterar o engine de execução */
+/** Registro central por CodigoTipoStep — cobre todos os 7 tipos do seed */
 const STEP_REGISTRY: SurveyStepRegistry = {
+  SelecaoPessoa: SelecaoPessoaStepComponent,
+  SelecaoProduto: SelecaoProdutoStepComponent,
   SimNao: SimNaoStepComponent,
   Humor: HumorStepComponent,
-  Estrela: EstrelasStepComponent,
-  Estrelas: EstrelasStepComponent
+  Estrelas: EstrelasStepComponent,
+  Indicacao: IndicacaoStepComponent,
+  Sorteio: SorteioStepComponent
 };
 
 type ExecucaoStatus = 'carregando' | 'respondendo' | 'finalizando' | 'concluido' | 'erro';
@@ -175,7 +182,7 @@ export class PesquisaExecucaoPage implements OnInit, OnDestroy {
     console.log('[renderizarStepAtual] Rendering step:', {
       stepIndex: this.stepAtual(),
       totalSteps: this.totalSteps(),
-      ordem: ordem ? { id: ordem.id, tipoAvalia: ordem.tipoAvalia } : null,
+      ordem: ordem ? { id: ordem.id, codigoTipoStep: ordem.codigoTipoStep } : null,
       stepHostAvailable: !!this.stepHost
     });
 
@@ -187,11 +194,12 @@ export class PesquisaExecucaoPage implements OnInit, OnDestroy {
     this.stepRef?.destroy();
     this.stepHost.clear();
 
-    const tipoAvalia = ordem.tipoAvalia as TipoAvalia;
-    const ComponentClass: Type<ISurveyStep> = STEP_REGISTRY[tipoAvalia] ?? SimNaoStepComponent;
+    // Usa codigoTipoStep (novo) com fallback para tipoAvalia legado
+    const codigo = (ordem.codigoTipoStep ?? ordem.tipoAvalia) as CodigoTipoStep;
+    const ComponentClass: Type<ISurveyStep> = STEP_REGISTRY[codigo] ?? SimNaoStepComponent;
 
     console.log('[renderizarStepAtual] ✅ Creating component:', {
-      tipoAvalia,
+      codigoTipoStep: codigo,
       ComponentName: ComponentClass.name
     });
 
@@ -235,7 +243,8 @@ export class PesquisaExecucaoPage implements OnInit, OnDestroy {
         idPergunta: resposta.idPergunta,
         valor: resposta.valor,
         nota: resposta.nota,
-        idFuncionario: resposta.idFuncionario
+        idPessoa: resposta.idPessoa,
+        idProduto: resposta.idProduto
       }).subscribe({
         next: () => {
           this.salvandoResposta.set(false);
@@ -280,11 +289,12 @@ export class PesquisaExecucaoPage implements OnInit, OnDestroy {
       idPergunta: r.idPergunta,
       valor: r.valor,
       nota: r.nota,
-      idFuncionario: r.idFuncionario
+      idPessoa: r.idPessoa,
+      idProduto: r.idProduto
     }));
 
     this.pesquisaService
-      .finalizar({ idResultado, indicacao: null, respostas: respostasPayload })
+      .finalizar({ idResultado, indicacao: null, numeroContribuinte: null, respostas: respostasPayload })
       .subscribe({
         next: (resultado) => {
           this.mensagemConclusao.set(resultado.mensagem);

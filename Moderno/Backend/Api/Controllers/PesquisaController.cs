@@ -34,6 +34,14 @@ public class PesquisaController(IPesquisaApplicationService service) : Controlle
         return resultado is null ? NotFound() : Ok(resultado);
     }
 
+    [HttpGet("wizard/contexto")]
+    [Authorize(Policy = "Backoffice")]
+    public async Task<ActionResult<WizardContextoDto>> ObterContextoWizard(CancellationToken ct)
+    {
+        var contexto = await service.ObterContextoWizardAsync(ct);
+        return Ok(contexto);
+    }
+
     /// <summary>
     /// Cria um template de pesquisa.
     /// MATRIZ: cria como Default da Empresa (herdada por todas as Filiais).

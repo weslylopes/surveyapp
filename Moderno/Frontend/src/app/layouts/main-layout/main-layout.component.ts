@@ -20,10 +20,12 @@ const ALL_MENU_ITEMS: MenuItem[] = [
   { label: 'Dashboard',     icon: 'pi pi-home',        route: '/dashboard' },
   { label: 'Clientes',      icon: 'pi pi-building',    route: '/admin/clientes',              roles: ['DEVELOPER'] },
   { label: 'Filiais',       icon: 'pi pi-map-marker',  route: '/empresa/filiais',             roles: ['MATRIZ', 'DEVELOPER'] },
-  { label: 'Funcionários',  icon: 'pi pi-id-card',     route: '/cadastros/funcionarios',      roles: ['FILIAL', 'DEVELOPER'] },
-  { label: 'Funções',       icon: 'pi pi-sitemap',     route: '/cadastros/funcoes',           roles: ['FILIAL', 'DEVELOPER'] },
+  { label: 'Pessoas',       icon: 'pi pi-id-card',     route: '/cadastros/pessoas',           roles: ['FILIAL', 'DEVELOPER'] },
+  { label: 'Tipos',         icon: 'pi pi-sitemap',     route: '/cadastros/tipos',             roles: ['FILIAL', 'DEVELOPER'] },
   { label: 'Perguntas',     icon: 'pi pi-comment',     route: '/cadastros/perguntas',         roles: ['FILIAL', 'DEVELOPER'] },
+  { label: 'Produtos',      icon: 'pi pi-box',         route: '/cadastros/produtos',          roles: ['FILIAL', 'DEVELOPER'] },
   { label: 'Pesquisas',     icon: 'pi pi-search',      route: '/pesquisas',                   roles: ['FILIAL', 'DEVELOPER'] },
+  { label: 'Sorteios',      icon: 'pi pi-ticket',      route: '/sorteios',                    roles: ['FILIAL', 'DEVELOPER'] },
   { label: 'Configurador',  icon: 'pi pi-sliders-h',   route: '/operacoes/ordens',            roles: ['FILIAL', 'DEVELOPER'] },
   { label: 'Relatórios',    icon: 'pi pi-chart-line',  route: '/relatorios' }
 ];
